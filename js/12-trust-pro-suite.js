@@ -1665,6 +1665,21 @@
       `;
     }
 
+    let page6SubCardOpen = false;
+
+    function openPage6SubCard(tabId) {
+      page6SubTab = tabId;
+      page6SubCardOpen = true;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closePage6SubCard() {
+      page6SubCardOpen = false;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     renderPage6SammelansAndAudit = function() {
       ensureMultiSammelanState(state);
       ensureTrustProState(state);
@@ -1675,25 +1690,63 @@
       }
 
       const tabs = [
-        { id: 'sammelans', label: '📅 संमेलने व ऑडिट' },
-        { id: 'fy', label: '📆 आर्थिक वर्ष (FY)' },
-        { id: 'bankcash', label: '🏦 बँक व रोकड' },
-        { id: 'assets', label: '📦 मालमत्ता (Assets)' },
-        { id: 'mom', label: '📜 सभा व ठराव' },
-        { id: 'compliance', label: '⏰ ऑडिट स्मरणपत्रे' },
-        { id: 'archive', label: '🗄️ Archive' }
+        {
+          id: 'sammelans', label: 'संमेलने व ऑडिट', bg: 'bg-rose-100',
+          svg: `<svg class="w-9 h-9" viewBox="0 0 48 48" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="10" width="32" height="30" rx="3" fill="#FFFFFF"/><path d="M8 18h32" stroke="#1F2937"/><path d="M16 6v8M32 6v8" stroke="#1F2937"/><path d="M16 26h4v4h-4zM24 26h4v4h-4zM16 33h8" fill="#FB7185" stroke="#FB7185"/></svg>`
+        },
+        {
+          id: 'fy', label: 'आर्थिक वर्ष (FY)', bg: 'bg-amber-100',
+          svg: `<svg class="w-9 h-9" viewBox="0 0 48 48" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="8" width="28" height="32" rx="3" fill="#FFFFFF"/><path d="M16 29v-7M24 29V17M32 29v-10" stroke="#D97706" stroke-width="3"/><path d="M14 34h20" stroke="#94A3B8"/></svg>`
+        },
+        {
+          id: 'bankcash', label: 'बँक व रोकड', bg: 'bg-emerald-100',
+          svg: `<svg class="w-9 h-9" viewBox="0 0 48 48" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 19L24 9l16 10H8z" fill="#86EFAC"/><path d="M12 19v13M20 19v13M28 19v13M36 19v13M8 32h32v5H8z" fill="#E2E8F0"/></svg>`
+        },
+        {
+          id: 'assets', label: 'मालमत्ता (Assets)', bg: 'bg-orange-100',
+          svg: `<svg class="w-9 h-9" viewBox="0 0 48 48" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 7l15 8v18l-15 8-15-8V15l15-8z" fill="#FED7AA"/><path d="M9 15l15 8 15-8M24 23v18" stroke="#1F2937"/></svg>`
+        },
+        {
+          id: 'mom', label: 'सभा व ठराव (MOM)', bg: 'bg-purple-100',
+          svg: `<svg class="w-9 h-9" viewBox="0 0 48 48" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="7" width="22" height="32" rx="2.5" fill="#FFFFFF"/><path d="M15 15h12M15 21h10M15 27h8" stroke="#6B7280"/><path d="M27 31l10-10a2.5 2.5 0 0 1 3.5 3.5L30.5 34.5 25 36l2-5z" fill="#C4B5FD"/></svg>`
+        },
+        {
+          id: 'compliance', label: 'ऑडिट स्मरणपत्रे', bg: 'bg-sky-100',
+          svg: `<svg class="w-9 h-9" viewBox="0 0 48 48" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="25" r="14" fill="#BAE6FD"/><path d="M24 17v9l6 4" stroke="#1F2937" stroke-width="2.5"/><path d="M17 7h14M24 7v4" stroke="#1F2937"/></svg>`
+        },
+        {
+          id: 'archive', label: 'Archive व Recovery', bg: 'bg-cyan-100',
+          svg: `<svg class="w-9 h-9" viewBox="0 0 48 48" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="10" width="32" height="8" rx="2" fill="#A5F3FC"/><path d="M10 18h28v18a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3V18z" fill="#FFFFFF"/><path d="M19 26h10" stroke="#0E7490" stroke-width="2.5"/></svg>`
+        }
       ];
 
-      const tabsBar = `
-        <div class="flex flex-wrap gap-1.5 p-1.5 rounded-2xl bg-[#F4EFE8] border border-[#E6DDD0] mb-5">
-          ${tabs.map(t => `
-            <button type="button" onclick="setPage6SubTab('${t.id}')"
-              class="px-3.5 py-2 rounded-xl text-xs font-bold transition ${page6SubTab === t.id ? 'bg-navy text-white shadow-sm' : 'text-gray-700 hover:bg-white'}">
-              ${t.label}
-            </button>`).join('')}
-        </div>
-      `;
+      if (!page6SubCardOpen) {
+        return `
+          <div class="space-y-5 ufx-animate-page">
+            <div class="mod-page-header">
+              <div class="flex items-center gap-3">
+                <span class="mod-icon-badge">📊</span>
+                <div>
+                  <h2 class="text-lg sm:text-xl font-bold text-navy">६. ट्रस्ट ऑडिट व प्रशासन केंद्र</h2>
+                  <p class="text-xs text-gray-500 mt-0.5">कोणताही विभाग उघडण्यासाठी खालील कार्डवर क्लिक करा</p>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-4">
+              ${tabs.map(t => `
+                <button type="button" onclick="openPage6SubCard('${t.id}')"
+                  class="ufx-card group flex flex-col items-center justify-center text-center p-4 sm:p-5 rounded-2xl border-2 border-stone-200/80 bg-white hover:border-navy/40 hover:shadow-md shadow-xs transition min-h-[152px] sm:min-h-[168px]">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full ${t.bg} flex items-center justify-center mb-3 shrink-0 transition-transform duration-200 group-hover:scale-105">
+                    ${t.svg}
+                  </div>
+                  <span class="text-xs sm:text-sm font-bold text-navy leading-snug">${t.label}</span>
+                </button>`).join('')}
+            </div>
+          </div>
+        `;
+      }
 
+      const activeTabObj = tabs.find(t => t.id === page6SubTab) || tabs[0];
       let inner = '';
       if (page6SubTab === 'sammelans') {
         inner = _v7RenderPage6SammelansOnly();
@@ -1702,9 +1755,9 @@
       } else if (!isKhajindarOrAdmin()) {
         inner = `<div class="p-8 rounded-xl border border-amber-200 bg-amber-50 text-center space-y-3 text-xs text-gray-700">
           <div class="text-base font-bold text-navy">मर्यादित प्रवेश (Khajindar / Admin Only)</div>
-          <p>हा आर्थिक ऑडिट विभाग फक्त <strong>खजिनदार</strong> किंवा <strong>अध्यक्ष / Admin</strong> यांच्यासाठी आहे. सभा इतिवृत्त व ठराव पाहण्यासाठी <strong>'📜 सभा व ठराव'</strong> टॅब निवडा.</p>
+          <p>हा आर्थिक ऑडिट विभाग फक्त <strong>खजिनदार</strong> किंवा <strong>अध्यक्ष / Admin</strong> यांच्यासाठी आहे. सभा इतिवृत्त व ठराव पाहण्यासाठी <strong>'📜 सभा व ठराव'</strong> कार्ड निवडा.</p>
           <div class="flex flex-wrap justify-center gap-2">
-            <button type="button" onclick="setPage6SubTab('mom')" class="px-4 py-2 text-xs font-bold text-navy bg-white border border-navy rounded-full">📜 सभा व ठराव पहा</button>
+            <button type="button" onclick="openPage6SubCard('mom')" class="px-4 py-2 text-xs font-bold text-navy bg-white border border-navy rounded-full">📜 सभा व ठराव पहा</button>
             <button type="button" onclick="openRoleModal()" class="px-4 py-2 text-xs font-bold text-white bg-navy rounded-full">खजिनदार / अध्यक्ष लॉगिन करा</button>
           </div>
         </div>`;
@@ -1720,6 +1773,16 @@
         inner = renderPage6ArchiveTab();
       }
 
-      return `<div>${tabsBar}${inner}</div>`;
+      return `
+        <div class="space-y-4 ufx-animate-page">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-stone-200 bg-white rounded-2xl p-3.5 shadow-xs">
+            <button type="button" onclick="closePage6SubCard()"
+              class="px-4 py-2 text-xs sm:text-sm font-bold text-white bg-navy hover:bg-navy-light rounded-xl shadow-xs transition">
+              ← सर्व ऑडिट विभाग (Back)
+            </button>
+            <span class="text-xs sm:text-sm font-bold text-navy truncate">${esc(activeTabObj.label)}</span>
+          </div>
+          ${inner}
+        </div>
+      `;
     };
-

@@ -2018,7 +2018,7 @@
 
       const renderAppTile = ({ onclick, title, label, active, circleBg, svg }) => `
         <button type="button" onclick="${onclick}" title="${title}"
-          class="ufx-card group flex flex-col items-center justify-center text-center p-4 sm:p-5 rounded-2xl border-2 transition-all duration-200 min-h-[152px] sm:min-h-[172px] ${
+          class="ufx-card group flex flex-col items-center justify-center text-center p-4 sm:p-5 rounded-2xl border transition-all duration-200 min-h-[146px] sm:min-h-[164px] ${
             active
               ? 'border-navy bg-navy-subtle/60 shadow-md ring-2 ring-navy/20 scale-[1.01]'
               : 'border-stone-200/80 bg-white hover:border-navy/40 hover:shadow-md shadow-xs'
