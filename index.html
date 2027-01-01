@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sindhudurg Mitra Mandal Trust — वार्षिक संमेलन व ट्रस्ट ऑडिट व्यवस्थापन</title>
+  <link id="app-favicon" rel="icon" type="image/png" href="" />
+  <link id="app-apple-icon" rel="apple-touch-icon" href="" />
+
+  <!-- Google Fonts: Noto Sans Devanagari & Inter with clean system fallback -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- html2canvas CDN for Receipt & Pass PNG Image Generation -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <!-- qrcode-generator CDN for crisp QR codes on Haldi Kunku Passes -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <!-- html5-qrcode CDN for Camera QR Scanning at Lani Counter -->
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <!-- jsQR CDN for reliable mobile photo QR decoding on local/offline HTML files -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <!-- SheetJS (xlsx) CDN for real Excel (.xlsx) export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              DEFAULT: '#1E6F72',
+              light: '#29898D',
+              dark: '#155255',
+              subtle: '#EBF5F5'
+            },
+            bhagwa: {
+              DEFAULT: '#FF7254',
+              light: '#FF9472',
+              dark: '#E2563A',
+              subtle: '#FFF2EE'
+            },
+            gold: {
+              DEFAULT: '#FF8664',
+              light: '#FFB199',
+              subtle: '#FFF6F2'
+            },
+            konkan: {
+              DEFAULT: '#1E6F72',
+              subtle: '#EBF5F5'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans Devanagari"', 'Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Ultra-Modern Community UI (Outer + Internal Components) -->
+    <link rel="stylesheet" href="css/style.css?v=20270101_5" />
+  <link rel="manifest" href="manifest.json" />
+</head>
+<body class="bg-white text-gray-900 antialiased min-h-screen flex flex-col">
+
+  <!-- ==================== ANIMATED OPENING SPLASH SCREEN ==================== -->
+  <div id="app-splash-screen" class="no-print" onclick="dismissAppSplash()">
+    <div class="splash-logo-wrap mb-5">
+      <img id="splash-official-logo" alt="सिंधुदुर्ग मित्र मंडळ लोगो" class="w-full h-full object-contain rounded-full" />
+    </div>
+    <h1 class="splash-title text-xl sm:text-3xl font-bold text-white tracking-tight drop-shadow-sm">
+      Sindhudurg Mitra Mandal Trust
+    </h1>
+    <p class="splash-title text-[11px] sm:text-xs text-amber-200 font-semibold mt-0.5 tracking-wide">
+      Trust Reg. No.: GUJ/23664/AHMEDABAD • Society Reg. No.: F/23245/Ahmedabad (Dt. 30/10/2026)
+    </p>
+    <p id="splash-sammelan-subtitle" class="splash-title text-xs sm:text-sm text-white/85 mt-1 font-medium">
+      २० वे वार्षिक स्नेहसंमेलन २०२७ • अहमदाबाद
+    </p>
+    <div class="splash-welcome mt-5 px-5 py-2 rounded-full bg-white/15 backdrop-blur-xs border border-white/30 text-sm sm:text-base font-semibold text-white shadow-sm">
+      🙏 नमस्कार, आपले स्वागत आहे!
+    </div>
+    <div class="absolute bottom-6 text-[11px] text-white/65">पुढे जाण्यासाठी स्क्रीनवर टॅप करा</div>
+  </div>
+
+  <!-- ==================== FIRST LOGIN PAGE ==================== -->
+  <div id="login-screen" class="no-print min-h-screen min-h-dvh w-full bg-white flex flex-col">
+    <div class="w-full min-h-screen min-h-dvh flex flex-col lg:grid lg:grid-cols-12 bg-white">
+
+      <!-- LEFT BRANDING PANEL (Full-bleed fullscreen panel with larger logo) -->
+      <div class="lg:col-span-6 heritage-hero-bg text-white px-5 py-7 sm:px-8 sm:py-9 lg:px-12 lg:py-12 relative overflow-hidden flex flex-col justify-between">
+        <svg class="absolute -top-20 -right-20 w-72 h-72 opacity-10 pointer-events-none" viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="88" fill="none" stroke="#FDE68A" stroke-width="2" stroke-dasharray="6 6"/>
+          <circle cx="100" cy="100" r="62" fill="none" stroke="#FDE68A" stroke-width="1.5"/>
+        </svg>
+        <svg class="absolute bottom-0 left-0 w-full h-20 opacity-20 pointer-events-none" viewBox="0 0 800 130" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0,102 L65,102 L65,72 L95,72 L95,84 L125,84 L125,58 L175,58 L175,80 L215,80 L215,48 L265,48 L265,76 L320,76 L320,62 L380,62 L380,78 L440,78 L440,52 L495,52 L495,80 L550,80 L550,64 L610,64 L610,84 L665,84 L665,68 L730,68 L730,102 L800,102 L800,130 L0,130 Z" fill="#FDE68A"/>
+          <path d="M0,117 Q50,109 100,117 T200,117 T300,117 T400,117 T500,117 T600,117 T700,117 T800,117 L800,130 L0,130 Z" fill="#FFFFFF"/>
+        </svg>
+
+        <div class="relative z-10 flex flex-col items-center lg:items-center text-center gap-4 my-auto">
+          <div class="w-28 h-28 sm:w-36 sm:h-36 lg:w-44 lg:h-44 rounded-full bg-white p-2 ring-4 ring-white/30 shadow-2xl shrink-0">
+            <img id="login-official-logo" alt="सिंधुदुर्ग मित्र मंडळ अधिकृत लोगो" class="w-full h-full object-contain rounded-full" />
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-white leading-snug drop-shadow-sm">
+              Sindhudurg Mitra Mandal Trust
+            </h1>
+            <p id="login-sammelan-subtitle" class="text-xs sm:text-sm lg:text-base text-amber-100 font-semibold mt-1">
+              २० वे वार्षिक स्नेहसंमेलन २०२७ • अहमदाबाद
+            </p>
+            <p class="text-[11px] sm:text-xs text-white/90 mt-1.5 leading-relaxed">
+              Trust Reg. No.: GUJ/23664/AHMEDABAD<br />
+              Society Reg. No.: F/23245/Ahmedabad (Dt. 30/10/2026)
+            </p>
+          </div>
+        </div>
+
+        <!-- Desktop-only Quick Portal Info -->
+        <div class="hidden lg:block relative z-10 mt-8 pt-5 border-t border-white/25 space-y-2.5 text-sm text-white/95 max-w-sm mx-auto w-full">
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center text-sm shrink-0">🧾</span>
+            <span>डिजिटल वर्गणी पावती व हळदीकुंकू QR पास</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center text-sm shrink-0">👨‍👩‍👧‍👦</span>
+            <span>सदस्य व कुटुंब नोंदणी दर्शिका (Directory)</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center text-sm shrink-0">📊</span>
+            <span>पारदर्शक ट्रस्ट हिशेब व ऑडिट व्यवस्थापन</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT LOGIN / ROLE PANEL (Full half-page width & height) -->
+      <div class="lg:col-span-6 flex-1 p-4 sm:p-6 lg:p-8 flex flex-col justify-center bg-[#FBF9F6]">
+        <div class="w-full h-full flex flex-col justify-center bg-white rounded-2xl border border-[#EAE4DC] shadow-sm p-6 sm:p-10 lg:p-12">
+
+          <!-- STEP 1: 4 GRID ROLE SELECTION BOXES -->
+          <div id="login-step-roles" class="space-y-5">
+            <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+              <div>
+                <h2 class="text-lg sm:text-2xl font-bold text-navy">पोर्टल प्रवेश (Select Role)</h2>
+                <p class="text-xs text-gray-500 mt-0.5">पुढे जाण्यासाठी तुमचा रोल निवडा</p>
+              </div>
+              <span class="text-xs font-semibold text-navy bg-navy-subtle px-3 py-1 rounded-full">अहमदाबाद</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3.5 sm:gap-4">
+              <button type="button" id="login-card-member" onclick="openRoleLoginForm('member')"
+                class="login-role-card ufx-card group flex flex-col items-center justify-center text-center p-5 sm:p-7 rounded-2xl border-2 border-stone-200/80 hover:border-navy hover:bg-navy-subtle/30 hover:shadow-md shadow-xs transition bg-white min-h-[165px] sm:min-h-[190px]">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-sky-100 flex items-center justify-center mb-3 transition-transform duration-200 group-hover:scale-105">
+                  <svg class="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 48 48" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="17" r="6" fill="#FDE68A"/><path d="M12 37c0-6.5 5.5-10 12-10s12 3.5 12 10" fill="#60A5FA"/><circle cx="11" cy="21" r="3.5" fill="#FED7AA"/><circle cx="37" cy="21" r="3.5" fill="#FED7AA"/></svg>
+                </div>
+                <span class="text-sm sm:text-base font-bold text-navy">Member</span>
+                <span class="text-[11px] text-gray-500 mt-0.5">सदस्य नोंदणी / माहिती</span>
+              </button>
+
+              <button type="button" id="login-card-karyakarta" onclick="openRoleLoginForm('karyakarta')"
+                class="login-role-card ufx-card group flex flex-col items-center justify-center text-center p-5 sm:p-7 rounded-2xl border-2 border-stone-200/80 hover:border-navy hover:bg-navy-subtle/30 hover:shadow-md shadow-xs transition bg-white min-h-[165px] sm:min-h-[190px]">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-amber-100 flex items-center justify-center mb-3 transition-transform duration-200 group-hover:scale-105">
+                  <svg class="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 48 48" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="9" width="26" height="30" rx="3" fill="#FFFFFF"/><path d="M17 17h14M17 23h10M17 29h8" stroke="#6B7280"/><circle cx="33" cy="33" r="6" fill="#10B981"/><path d="M30.5 33l1.8 1.8 3.2-3.6" stroke="#FFFFFF" stroke-width="2.2"/></svg>
+                </div>
+                <span class="text-sm sm:text-base font-bold text-navy">Karyakarta</span>
+                <span class="text-[11px] text-gray-500 mt-0.5">कार्यकर्ता संकलन</span>
+              </button>
+
+              <button type="button" id="login-card-khajindar" onclick="openRoleLoginForm('khajindar')"
+                class="login-role-card ufx-card group flex flex-col items-center justify-center text-center p-5 sm:p-7 rounded-2xl border-2 border-stone-200/80 hover:border-navy hover:bg-navy-subtle/30 hover:shadow-md shadow-xs transition bg-white min-h-[165px] sm:min-h-[190px]">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-emerald-100 flex items-center justify-center mb-3 transition-transform duration-200 group-hover:scale-105">
+                  <svg class="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 48 48" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 17l7-7 13 7" fill="#86EFAC"/><rect x="9" y="17" width="28" height="21" rx="3.5" fill="#D97706"/><rect x="29" y="24" width="10" height="7" rx="2" fill="#F59E0B"/><circle cx="33.5" cy="27.5" r="1.5" fill="#1F2937" stroke="none"/></svg>
+                </div>
+                <span class="text-sm sm:text-base font-bold text-navy">Khajanchi</span>
+                <span class="text-[11px] text-gray-500 mt-0.5">खजानची / संपूर्ण हिशेब</span>
+              </button>
+
+              <button type="button" id="login-card-admin" onclick="openRoleLoginForm('admin')"
+                class="login-role-card ufx-card group flex flex-col items-center justify-center text-center p-5 sm:p-7 rounded-2xl border-2 border-stone-200/80 hover:border-navy hover:bg-navy-subtle/30 hover:shadow-md shadow-xs transition bg-white min-h-[165px] sm:min-h-[190px]">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-purple-100 flex items-center justify-center mb-3 transition-transform duration-200 group-hover:scale-105">
+                  <svg class="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 48 48" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 32L12 16l8 7 4-9 4 9 8-7 3 16H9z" fill="#FDE047"/><rect x="10" y="32" width="28" height="5" rx="2" fill="#F59E0B"/></svg>
+                </div>
+                <span class="text-sm sm:text-base font-bold text-navy">Adhyaksha</span>
+                <span class="text-[11px] text-gray-500 mt-0.5">अध्यक्ष / Admin</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- STEP 2: DEDICATED LOGIN FORM FOR SELECTED ROLE -->
+          <!-- STEP 1.5: NEW MEMBER REGISTRATION TERMS, FEE & PROCESS PAGE -->
+          <div id="login-step-tnc" class="hidden space-y-4">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-stone-200">
+              <button type="button" onclick="backToMemberChoiceFromTnc()"
+                class="px-3 py-1.5 text-xs font-semibold text-gray-700 bg-stone-100 hover:bg-stone-200 rounded-lg transition shrink-0">
+                ← मागे जा (Back)
+              </button>
+              <span class="text-sm sm:text-base font-bold text-navy text-right truncate">📜 New Registration Rules &amp; Process</span>
+            </div>
+
+            <div class="rounded-xl border border-stone-200 bg-[#FFFBF5] p-4 space-y-3.5 text-xs text-gray-800 leading-relaxed max-h-[54vh] overflow-y-auto">
+              <div class="flex items-center justify-between gap-2 border-b border-amber-200 pb-2">
+                <div>
+                  <div class="text-sm font-bold text-navy">नवीन सदस्य नोंदणी अटी, फी व प्रक्रिया</div>
+                  <div class="text-[11px] text-gray-600">New Member Registration Terms, Fee &amp; Step-by-Step Process</div>
+                </div>
+                <span id="tnc-new-member-fee-badge" class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-950 font-bold text-[11px] shrink-0">
+                  Fee: ₹1,000
+                </span>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="font-bold text-navy">१. नोंदणी फी व वर्गणी (Registration Fee &amp; Dues)</div>
+                <ul class="list-disc pl-5 space-y-1 text-gray-800">
+                  <li>नवीन सदस्यत्वासाठी ट्रस्ट/खजानची यांनी निश्चित केलेली <strong id="tnc-new-member-fee-text">₹1,000</strong> नोंदणी फी लागू राहील.</li>
+                  <li>फी भरणा (UPI / Bank / Cash) केल्यानंतर त्याचा संदर्भ/पावती तपशील पोर्टलवर नोंदवणे आवश्यक आहे.</li>
+                  <li>मंजुरीपूर्वी केलेली फी पडताळणीच्या (Verification) अधीन राहील; चुकीचा पेमेंट तपशील आढळल्यास अर्ज परत केला जाऊ शकतो.</li>
+                </ul>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="font-bold text-navy">२. पुढे कशी प्रक्रिया करायची? (Step-by-Step Process)</div>
+                <ol class="list-decimal pl-5 space-y-1 text-gray-800">
+                  <li><strong>Accept Rules:</strong> खालील अटी मान्य करून <em>Accept &amp; Open Registration Form</em> दाबा.</li>
+                  <li><strong>Form भरा:</strong> तुमचा १० अंकी मोबाईल नंबर, पूर्ण नाव, पत्ता, विभाग (Area), कुटुंब तपशील व Password/PIN भरा.</li>
+                  <li><strong>फी व अर्ज सादर करा:</strong> नोंदणी फी भरून अर्ज सबमिट करा.</li>
+                  <li><strong>Verification &amp; Approval:</strong> तुमच्या विभागातील कार्यकर्ता व ट्रस्ट/खजानची अर्जाची व फीची पडताळणी करतील.</li>
+                  <li><strong>ID &amp; Login:</strong> मंजुरीनंतर मिळालेला <strong>Membership ID</strong> व Password/PIN वापरून पुढे <em>Already Registered</em> मधून लॉगिन करा.</li>
+                </ol>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="font-bold text-navy">३. सर्व अटी व शर्ती (Terms &amp; Conditions)</div>
+                <ol class="list-decimal pl-5 space-y-1 text-gray-800">
+                  <li>अर्जदाराने दिलेली सर्व वैयक्तिक, पत्ता, मोबाईल व कुटुंब माहिती खरी, अचूक व पूर्ण असणे बंधनकारक आहे.</li>
+                  <li>सिंधुदुर्ग मित्र मंडळ ट्रस्टचे संविधान, वार्षिक संमेलन नियम व ट्रस्टच्या सर्व निर्णयांचे पालन करणे आवश्यक राहील.</li>
+                  <li>अयोग्य, खोटी किंवा अपूर्ण माहिती आढळल्यास अर्ज नाकारण्याचा किंवा सदस्यत्व रद्द करण्याचा अधिकार ट्रस्टकडे राहील.</li>
+                  <li>Membership ID, Password/PIN व खात्याची गोपनीयता राखण्याची संपूर्ण जबाबदारी सदस्याची राहील.</li>
+                  <li>डिजिटल पावत्या, हळदीकुंकू पास व सदस्यत्व नोंदी मंडळाच्या ऑडिट व पडताळणीच्या अधीन राहतील.</li>
+                </ol>
+              </div>
+            </div>
+
+            <label class="flex items-start gap-2.5 p-3 rounded-xl border border-stone-200 bg-stone-50 cursor-pointer text-xs text-gray-800">
+              <input id="member-tnc-accept-chk" type="checkbox" class="mt-0.5 rounded border-gray-300 text-navy" />
+              <span>मी वरील सर्व <strong>New Registration Terms, Fee &amp; Process</strong> वाचले असून मला ते मान्य आहेत (I Accept).</span>
+            </label>
+
+            <p id="member-tnc-error-msg" class="text-xs text-red-600 font-semibold hidden">
+              पुढे जाण्यासाठी कृपया अटी व शर्ती स्वीकारून (Accept) बॉक्स टिक करा; त्याशिवाय फॉर्म उघडणार नाही.
+            </p>
+
+            <button type="button" onclick="acceptMemberTermsAndOpenForm()"
+              class="w-full py-3 px-4 text-sm font-bold text-white heritage-hero-bg rounded-lg shadow-md hover:opacity-95 transition">
+              Accept &amp; Open Registration Form →
+            </button>
+          </div>
+
+          <!-- STEP 2: DEDICATED LOGIN FORM FOR SELECTED ROLE -->
+          <div id="login-step-form" class="hidden space-y-4">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-stone-200">
+              <button type="button" onclick="backToRoleGrid()"
+                class="px-3 py-1.5 text-xs font-semibold text-gray-700 bg-stone-100 hover:bg-stone-200 rounded-lg transition shrink-0">
+                ← मागे जा (Back)
+              </button>
+              <span id="login-selected-role-title" class="text-sm sm:text-base font-bold text-navy text-right truncate">Login</span>
+            </div>
+
+            <div class="space-y-4">
+              <div id="login-auth-mode-tabs" class="hidden grid-cols-2 gap-1.5 p-1 bg-stone-100 rounded-lg text-xs border border-stone-200">
+                <button id="auth-tab-start" type="button" onclick="setLoginAuthMode('start')"
+                  class="py-2 px-2.5 rounded-md font-bold bg-navy text-white transition">
+                  📝 नवीन नोंदणी / फी स्टेटस
+                </button>
+                <button id="auth-tab-login" type="button" onclick="setLoginAuthMode('login')"
+                  class="py-2 px-2.5 rounded-md font-semibold text-gray-700 hover:text-navy transition">
+                  🔐 Login (Member ID)
+                </button>
+              </div>
+
+              <div id="login-member-choice-cards" class="hidden grid-cols-2 gap-3 mb-2">
+                <button type="button" id="member-choice-new-card" onclick="selectMemberPortalChoice('new')"
+                  class="flex flex-col items-center justify-center text-center p-3.5 rounded-xl border-2 border-navy bg-navy-subtle/50 transition min-h-[104px]">
+                  <span class="text-2xl mb-1">🆕</span>
+                  <span class="text-xs sm:text-sm font-bold text-navy">New Registration</span>
+                  <span class="text-[11px] text-gray-600 mt-0.5">नवीन सदस्य नोंदणी</span>
+                </button>
+                <button type="button" id="member-choice-existing-card" onclick="selectMemberPortalChoice('existing')"
+                  class="flex flex-col items-center justify-center text-center p-3.5 rounded-xl border-2 border-stone-200 hover:border-navy bg-white transition min-h-[104px]">
+                  <span class="text-2xl mb-1">🔐</span>
+                  <span class="text-xs sm:text-sm font-bold text-navy">Already Registered</span>
+                  <span class="text-[11px] text-gray-600 mt-0.5">आधीच नोंदणीकृत लॉगिन</span>
+                </button>
+              </div>
+              <div id="login-member-info" class="hidden text-xs text-gray-700 bg-amber-50/70 p-3 rounded-lg border border-amber-200 leading-relaxed">
+                <strong>Member प्रवेश:</strong> फक्त तुमचा <strong>१० अंकी मोबाईल नंबर</strong> टाकून <strong>पुढे जा</strong> दाबा — नवीन नोंदणी, फी भरणा किंवा लॉगिन आपोआप उघडेल.
+              </div>
+
+              <div id="login-member-status-card" class="hidden"></div>
+
+              <div id="login-member-reg-box" class="hidden space-y-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+
+              <div id="login-signup-name-box" class="hidden space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1.5">पूर्ण नाव (Full Name) *</label>
+                  <input id="login-signup-fullname" type="text" placeholder="तुमचे पूर्ण नाव टाका"
+                    onkeydown="if(event.key==='Enter') handleLoginSubmit()"
+                    class="w-full px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-navy" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1.5">तुमचा विभाग / एरिया (Select Area) *</label>
+                  <select id="login-signup-area"
+                    class="w-full px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-navy">
+                    <option value="">-- विभाग / एरिया निवडा --</option>
+                  </select>
+                  <p class="text-[11px] text-gray-500 mt-1">निवडलेल्या एरियातील कार्यकर्त्याकडे तुमच्या पडताळणीचे (Verification) नोटिफिकेशन जाईल.</p>
+                </div>
+              </div>
+
+              <div id="login-name-box">
+                <label id="login-user-label" class="block text-xs font-semibold text-gray-700 mb-1.5">Mobile Number *</label>
+                <input id="login-karyakarta-name" type="text" placeholder="१० अंकी मोबाईल नंबर टाका"
+                  oninput="if (selectedLoginRole === 'member' && memberPortalChoice === 'new' && normMobile10(this.value).length === 10) checkAndRedirectIfAlreadyRegistered(this.value);"
+                    onchange="if (selectedLoginRole === 'member' && memberPortalChoice === 'new') checkAndRedirectIfAlreadyRegistered(this.value);"
+                    onkeydown="if(event.key==='Enter') handleLoginSubmit()"
+                  class="w-full px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-navy" />
+                <p id="login-user-hint" class="text-[11px] text-gray-500 mt-1 hidden"></p>
+              </div>
+
+              <div id="login-pin-box" class="space-y-1.5">
+                <label id="login-pin-label" class="block text-xs font-semibold text-gray-700">Password *</label>
+                <div class="relative flex items-center">
+                  <input id="login-pin-input" type="password" placeholder="Password टाका"
+                    onkeydown="if(event.key==='Enter') handleLoginSubmit()"
+                    class="w-full px-3.5 py-2.5 pr-10 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-navy" />
+                  <button type="button" onclick="toggleInputVisibility('login-pin-input', this)" title="Password पहा / लपवा"
+                    class="absolute right-2.5 text-xs text-gray-500 hover:text-navy px-1 py-0.5">👁️</button>
+                </div>
+                <div id="login-forgot-wrap" class="flex items-center justify-between gap-2 pt-0.5">
+                  <button id="member-reset-pass-btn" type="button" onclick="openMemberPasswordResetModal()"
+                    class="hidden text-xs font-semibold text-bhagwa-dark hover:text-navy underline">
+                    🔄 Reset Member Password
+                  </button>
+                  <button type="button" onclick="openForgotPasswordModal()"
+                    class="text-xs font-semibold text-navy hover:text-bhagwa-dark underline ml-auto">
+                    🔑 Forget Password / Reset PIN?
+                  </button>
+                </div>
+              </div>
+
+              <p id="login-error-msg" class="text-xs text-red-600 font-semibold hidden"></p>
+
+              <button id="login-submit-btn" type="button" onclick="handleLoginSubmit()"
+                class="w-full py-3 px-4 text-sm font-bold text-white heritage-hero-bg rounded-lg shadow-md hover:opacity-95 transition">
+                Login करा →
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== INTERACTIVE APP SHELL (HIDDEN ON PRINT) ==================== -->
+  <div id="app-shell" class="no-print hidden flex-col min-h-screen min-h-dvh">
+
+    <!-- TOP INSTITUTIONAL HEADER -->
+    <header class="bg-white/95 backdrop-blur-md border-b border-gold/30 sticky top-0 z-30 shadow-xs">
+      <div class="h-1.5 royal-bar w-full"></div>
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 lg:gap-3">
+          <!-- Brand (Only Sindhudurg Malvani Samaj Name & Logo) + Mobile Tools Toggle -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <!-- Official Sindhudurg Mitra Mandal Logo -->
+              <div class="flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-white p-0.5 border border-gold shadow-xs shrink-0">
+                <img id="header-official-logo" alt="सिंधुदुर्ग मित्र मंडळ लोगो" class="w-full h-full object-contain rounded-full" />
+              </div>
+              <div class="min-w-0">
+                <h1 class="text-base sm:text-xl font-bold text-navy tracking-tight leading-snug">
+                  Sindhudurg Mitra Mandal Trust
+                </h1>
+                <div class="text-[10px] sm:text-[11px] font-semibold text-gray-600">Trust Reg. No.: GUJ/23664/AHMEDABAD • Society Reg. No.: F/23245/Ahmedabad (Dt. 30/10/2026)</div>
+              </div>
+            </div>
+            <!-- Mobile-only Tools Toggle Button -->
+            <button id="mobile-tools-toggle" type="button" onclick="toggleMobileHeaderTools()"
+              class="lg:hidden shrink-0 px-2.5 py-1.5 text-xs font-semibold text-navy bg-navy-subtle border border-navy/25 rounded hover:bg-navy hover:text-white transition">
+              ☰ पर्याय
+            </button>
+          </div>
+
+          <!-- Always-visible Role & Logout Strip on Mobile + Full Utility Bar on Desktop -->
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <button id="header-active-sammelan-btn" type="button" onclick="goToPage(6)" title="सध्याचे संमेलन बदला किंवा ऑडिट यादी पहा" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold text-amber-950 bg-amber-50 border border-amber-300 rounded hover:bg-amber-100 transition max-w-[65vw] truncate">
+              📅 २० वे वार्षिक स्नेहसंमेलन २०२७
+            </button>
+            <button id="role-badge-btn" type="button" onclick="openRoleModal()" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold text-navy bg-navy-subtle border border-navy/30 rounded hover:bg-navy hover:text-white transition max-w-[65vw] truncate">
+              रोल: कार्यकर्ता
+            </button>
+            <button type="button" onclick="logoutToLoginScreen()" title="लॉगआउट करा (Logout)" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-100 transition">
+              🚪 लॉगआउट
+            </button>
+            <span id="autosave-indicator" class="text-[11px] sm:text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded hidden md:inline-flex items-center">
+              सेव्ह झाले (Saved)
+            </span>
+
+            <!-- Collapsible Secondary Utility Buttons on Mobile, Inline on Desktop -->
+            <div id="mobile-header-tools" class="hidden lg:flex flex-wrap items-center gap-1.5 sm:gap-2 w-full lg:w-auto pt-2 lg:pt-0 mt-1 lg:mt-0 border-t lg:border-t-0 border-gray-200">
+              <button id="header-drive-sync-btn" type="button" onclick="handleHeaderDriveSyncClick()" title="Firebase Realtime Database वर आत्ताच डेटा सिंक करा" class="px-2.5 py-1.5 text-xs font-semibold text-navy bg-navy-subtle border border-navy/25 rounded hover:bg-navy hover:text-white transition">
+                🔥 Firebase सिंक
+              </button>
+              <button id="header-drive-cfg-btn" type="button" onclick="openDriveSyncModal()" title="Firebase Realtime Database URL सेटअप" class="px-2.5 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50 transition">
+                ⚙️ Firebase सेटअप
+              </button>
+              <button type="button" onclick="exportBackup()" title="डेटा बॅकअप JSON फाईल डाउनलोड करा (Export)" class="px-2.5 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50 transition">
+                ⬇ बॅकअप (Export)
+              </button>
+              <label id="header-import-btn" title="बॅकअप JSON फाईल अपलोड करा (Import)" class="px-2.5 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50 transition cursor-pointer">
+                ⬆ बॅकअप (Import)
+                <input type="file" id="import-file-input" accept=".json" class="hidden" onchange="importBackup(event)" />
+              </label>
+              <button id="header-pin-btn" type="button" onclick="openPinManagerModal('admin')" class="px-2.5 py-1.5 text-xs font-medium text-navy bg-navy-subtle border border-navy/25 rounded hover:bg-navy hover:text-white transition">
+                🔑 PIN बदला
+              </button>
+              <button id="header-reset-btn" type="button" onclick="openResetModal()" title="अधिकृत रीसेट (Authorized Reset)" class="px-2.5 py-1.5 text-xs font-medium text-red-700 bg-white border border-red-200 rounded hover:bg-red-50 transition">
+                🗑️ रीसेट (Reset)
+              </button>
+              <button type="button" onclick="printFullReport()" title="आवश्यक डेटा निवडा व प्रिंट करा (Print Data)" class="px-3 py-1.5 text-xs font-semibold text-white bg-navy rounded hover:bg-navy-light transition">
+                🖨️ डेटा प्रिंट (Print Data)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOBILE HORIZONTAL PILL TABS -->
+      <nav id="mobile-nav" class="lg:hidden border-t border-[#EFEAE3] bg-white/95 overflow-x-auto no-scrollbar">
+        <div class="flex px-3 py-2.5 gap-2 min-w-max">
+          <!-- Populated by JS -->
+        </div>
+      </nav>
+    </header>
+
+    <!-- MAIN BODY: DYNAMIC GRID WORKSPACE -->
+    <div id="dyn-main-grid" class="flex-1 max-w-7xl w-full mx-auto dyn-shell-grid has-sidebar px-3 sm:px-6 py-4 sm:py-6">
+
+      <!-- DESKTOP LEFT RAIL -->
+      <aside id="dyn-left-rail" class="hidden lg:flex lg:flex-col dyn-rail-card py-4 px-3 sticky top-28">
+        <div class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+          मुख्य विभाग (६ पेजेस)
+        </div>
+        <nav id="desktop-nav" class="space-y-1 flex-1">
+          <!-- Populated by JS -->
+        </nav>
+
+        <!-- Sidebar Quick Live Summary -->
+        <div id="sidebar-quick-summary" class="mt-5 mx-1.5 p-3 rounded-xl border border-stone-200/80 bg-[#FFFBF5] space-y-1.5 text-xs">
+          <div class="font-bold text-navy flex items-center justify-between">
+            <span>थेट संक्षिप्त माहिती</span>
+            <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">Live</span>
+          </div>
+          <div id="sidebar-summary-body" class="text-[11px] text-gray-700 space-y-1"></div>
+          <div id="sidebar-backup-badge" class="pt-1.5 border-t border-stone-200/70 text-[10px] text-amber-800 font-semibold">
+            💾 शेवटचा JSON बॅकअप: अद्याप घेतलेला नाही
+          </div>
+          <p class="text-[10px] text-gray-500 pt-1 border-t border-stone-200/70 leading-relaxed">
+            सर्व बदल आपोआप ब्राउझरमध्ये सेव्ह होतात.
+          </p>
+        </div>
+      </aside>
+
+      <!-- ACTIVE PAGE DYNAMIC STAGE -->
+      <main id="dyn-stage-main" class="w-full min-w-0 dyn-stage-card p-3.5 sm:p-6 lg:p-7">
+                <div id="page-container">
+          <!-- Rendered dynamically by JS -->
+        </div>
+
+        <!-- BOTTOM PREVIOUS / NEXT PAGE NAVIGATION -->
+        <div class="mt-7 sm:mt-9 pt-4 border-t border-[#EFEAE3] flex items-center justify-between gap-2 sm:gap-4">
+          <button id="btn-prev-page" type="button" onclick="navigateRelative(-1)" class="px-4 py-2 text-xs sm:text-sm font-semibold text-gray-700 bg-[#F6F3EE] border border-[#E5DFD6] rounded-full hover:bg-[#ECE6DD] disabled:opacity-40 disabled:cursor-not-allowed transition whitespace-nowrap">
+            ← मागील पान
+          </button>
+          <span id="page-indicator" class="px-3 py-1 rounded-full bg-[#F6F3EE] text-[11px] sm:text-xs font-semibold text-gray-600 whitespace-nowrap">पान १ / ७</span>
+          <button id="btn-next-page" type="button" onclick="navigateRelative(1)" class="px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-navy rounded-full hover:bg-navy-light shadow-sm disabled:opacity-40 disabled:cursor-not-allowed transition whitespace-nowrap">
+            पुढील पान →
+          </button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== PRINT-ONLY CONSOLIDATED REPORT ==================== -->
+  <div id="print-report-container" class="print-only hidden p-2 text-sm text-gray-900">
+    <!-- Populated dynamically right before printing -->
+  </div>
+
+  <!-- ==================== OFF-SCREEN STAGE FOR PNG IMAGE CAPTURE ==================== -->
+  <div id="image-capture-stage" class="no-print" aria-hidden="true" style="position:fixed; left:-10000px; top:0; width:680px; max-width:680px; pointer-events:none; visibility:visible; opacity:1; background:#FFFFFF; padding:16px; z-index:-1;"></div>
+
+  <!-- ==================== OFFICIAL RECEIPT MODAL ==================== -->
+  <div id="receipt-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-2.5 sm:p-4 overflow-y-auto">
+    <div class="bg-white border border-gray-200 rounded-lg max-w-lg w-full p-3.5 sm:p-5 shadow-xl my-auto max-h-[92vh] overflow-y-auto">
+      <div id="receipt-modal-body"></div>
+      <div class="mt-5 pt-4 border-t border-gray-200 space-y-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button id="receipt-whatsapp-btn" type="button" class="px-3 py-2 text-xs font-semibold text-white bg-emerald-600 rounded hover:bg-emerald-700 transition">
+            १. पावती + पास पाठवा (WhatsApp)
+          </button>
+          <button id="receipt-invite-whatsapp-btn" type="button" class="px-3 py-2 text-xs font-semibold text-white bg-teal-700 rounded hover:bg-teal-800 transition">
+            २. संमेलन निमंत्रण पाठवा (WhatsApp)
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button id="receipt-img-btn" type="button" class="px-3 py-1.5 text-xs font-semibold text-navy bg-navy-subtle border border-navy/20 rounded hover:bg-navy hover:text-white transition">
+            पावती इमेज सेव्ह (PNG)
+          </button>
+          <span class="text-[11px] text-gray-500">टिप: WhatsApp उघडल्यावर सेव्ह झालेल्या PNG इमेज जोडा (Attach).</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button id="receipt-open-haldi-btn" type="button" class="hidden px-3.5 py-2 text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded hover:bg-amber-100">
+            हळदीकुंकू पास पहा (Passes) →
+          </button>
+          <div class="flex justify-end gap-2 ml-auto">
+            <button type="button" onclick="closeReceiptModal()" class="px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50">
+              बंद करा (Close)
+            </button>
+            <button id="receipt-print-btn" type="button" class="px-4 py-2 text-xs font-semibold text-white bg-navy rounded hover:bg-navy-light">
+              प्रिंट / PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SEPARATE HALDI KUNKU PASS MODAL ==================== -->
+  <div id="haldi-pass-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-2.5 sm:p-4 overflow-y-auto">
+    <div class="bg-white border border-gray-200 rounded-lg max-w-2xl w-full p-3.5 sm:p-5 shadow-xl my-auto max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-gray-200 pb-3 mb-4 shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-navy">हळदीकुंकू प्रवेश पास (Separate Haldi Kunku Passes)</h3>
+          <p id="haldi-pass-subtitle" class="text-xs text-gray-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeHaldiPassModal()" class="px-2.5 py-1 text-xs text-gray-500 hover:text-gray-800 border border-gray-200 rounded">
+          ✕
+        </button>
+      </div>
+      <div id="haldi-pass-modal-body" class="overflow-y-auto space-y-4 pr-1 flex-1"></div>
+      <div class="mt-4 pt-4 border-t border-gray-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex flex-wrap gap-2">
+          <button id="haldi-whatsapp-btn" type="button" class="px-3 py-2 text-xs font-semibold text-white bg-emerald-600 rounded hover:bg-emerald-700 transition">
+            १. पावती + पास (WhatsApp)
+          </button>
+          <button id="haldi-invite-whatsapp-btn" type="button" class="px-3 py-2 text-xs font-semibold text-white bg-teal-700 rounded hover:bg-teal-800 transition">
+            २. निमंत्रण (WhatsApp)
+          </button>
+          <button id="haldi-img-btn" type="button" class="px-3 py-2 text-xs font-semibold text-navy bg-navy-subtle border border-navy/20 rounded hover:bg-navy hover:text-white transition">
+            सर्व पास इमेज सेव्ह (PNG)
+          </button>
+        </div>
+        <div class="flex justify-end gap-2 ml-auto">
+          <button type="button" onclick="closeHaldiPassModal()" class="px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50">
+            बंद करा (Close)
+          </button>
+          <button id="haldi-pass-print-btn" type="button" class="px-4 py-2 text-xs font-semibold text-white bg-navy rounded hover:bg-navy-light">
+            प्रिंट / PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM MODAL (NO alert()/confirm()) ==================== -->
+  <div id="custom-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
+    <div class="bg-white border border-gray-200 rounded-lg max-w-md w-full p-5 shadow-lg">
+      <h3 id="modal-title" class="text-base font-bold text-navy mb-2">पुष्टी करा (Confirm)</h3>
+      <p id="modal-message" class="text-sm text-gray-600 mb-5 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal()" class="px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50">
+          रद्द करा (Cancel)
+        </button>
+        <button id="modal-confirm-btn" type="button" class="px-3.5 py-2 text-xs font-semibold text-white bg-red-600 rounded hover:bg-red-700">
+          होय, पुढे जा (Confirm)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EDIT RECORD MODAL ==================== -->
+  <div id="edit-record-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-2.5 sm:p-4 overflow-y-auto">
+    <div class="bg-white border border-gray-200 rounded-lg max-w-lg w-full p-4 sm:p-5 shadow-xl my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-gray-200 pb-3 mb-4">
+        <h3 id="edit-modal-title" class="text-base font-bold text-navy">नोंद एडिट करा (Edit Entry)</h3>
+        <button type="button" onclick="closeEditModal()" class="px-2 py-1 text-xs text-gray-500 hover:text-gray-800 border border-gray-200 rounded">
+          ✕
+        </button>
+      </div>
+      <div id="edit-modal-body" class="space-y-3"></div>
+      <div class="mt-5 pt-4 border-t border-gray-200 flex justify-end gap-2">
+        <button type="button" onclick="closeEditModal()" class="px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50">
+          रद्द करा (Cancel)
+        </button>
+        <button id="edit-modal-save-btn" type="button" class="px-4 py-2 text-xs font-semibold text-white bg-navy rounded hover:bg-navy-light">
+          बदल सेव्ह करा (Save Changes)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== AUTHORISED RESET MODAL ==================== -->
+  <div id="reset-auth-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white border border-red-200 rounded-lg max-w-md w-full p-4 sm:p-5 shadow-xl my-auto max-h-[92vh] overflow-y-auto">
+      <h3 class="text-base font-bold text-red-700 mb-1">अधिकृत रीसेट (Authorised Reset Only)</h3>
+      <p class="text-xs text-gray-600 mb-4 leading-relaxed">
+        हा पर्याय फक्त अधिकृत व्यक्तीसाठी (अध्यक्ष / सेक्रेटरी) आहे. डेटा रीसेट करण्यापूर्वी एक सुरक्षित बॅकअप फाईल आपोआप डाउनलोड होईल.
+      </p>
+
+      <div class="space-y-3 mb-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">Admin PIN टाका *</label>
+          <input id="reset-pin-input" type="password" placeholder="PIN प्रविष्ट करा"
+            onkeydown="if(event.key==='Enter') confirmAuthorizedReset()"
+            class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:border-red-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-700 mb-1">पुष्टीसाठी <span class="font-mono text-red-700">RESET</span> असे टाईप करा *</label>
+          <input id="reset-text-input" type="text" placeholder="RESET"
+            onkeydown="if(event.key==='Enter') confirmAuthorizedReset()"
+            class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:border-red-600" />
+        </div>
+        <p id="reset-error-msg" class="text-xs text-red-600 font-medium hidden"></p>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeResetModal()" class="px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50">
+          रद्द करा (Cancel)
+        </button>
+        <button type="button" onclick="confirmAuthorizedReset()" class="px-3.5 py-2 text-xs font-semibold text-white bg-red-600 rounded hover:bg-red-700">
+          बॅकअप घ्या व रीसेट करा
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ROLE / ACCESS SWITCHER MODAL ==================== -->
+  <div id="role-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white border border-gray-200 rounded-lg max-w-md w-full p-4 sm:p-5 shadow-xl my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-gray-200 pb-3 mb-4">
+        <h3 class="text-base font-bold text-navy">रोल बदला (Switch Role / Access)</h3>
+        <button type="button" onclick="closeRoleModal()" class="px-2 py-1 text-xs text-gray-500 hover:text-gray-800 border border-gray-200 rounded">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">तुमचा रोल निवडा *</label>
+          <select id="role-select-input" onchange="onRoleSelectChange()" class="w-full px-3 py-2 border border-gray-300 rounded bg-white text-sm font-medium">
+            <option value="member">सदस्य (Member — फक्त सामान्य माहिती)</option>
+            <option value="karyakarta">कार्यकर्ता (Karyakarta — फक्त स्वतःचे संकलन)</option>
+            <option value="khajindar">खजिनदार (Khajindar — सर्व संकलन व हिशेब)</option>
+            <option value="admin">अध्यक्ष / Admin (पूर्ण अधिकार)</option>
+          </select>
+        </div>
+
+        <div id="role-name-wrap">
+          <label class="block font-semibold text-gray-700 mb-1">कार्यकर्त्याचे नाव (Receiver Name) *</label>
+          <input id="role-karyakarta-name" type="text" placeholder="उदा. प्रणय हिंडलेकर"
+            onkeydown="if(event.key==='Enter') applyRoleChange()"
+            class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:border-navy" />
+          <p class="text-[11px] text-gray-500 mt-1">या नावाने केलेल्या फक्त स्वतःच्याच वर्गणी व देणगी नोंदी तुम्हाला दिसतील.</p>
+        </div>
+
+        <div id="role-pin-wrap" class="hidden space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="block font-semibold text-gray-700">अधिकृत PIN टाका *</label>
+            <button type="button" onclick="const r = document.getElementById('role-select-input').value; closeRoleModal(); openPinManagerModal(r)"
+              class="text-[11px] font-semibold text-navy hover:text-bhagwa-dark underline">
+              🔑 PIN बदला / विसरलात?
+            </button>
+          </div>
+          <div class="relative flex items-center">
+            <input id="role-pin-input" type="password" placeholder="PIN प्रविष्ट करा"
+              onkeydown="if(event.key==='Enter') applyRoleChange()"
+              class="w-full px-3 py-2 pr-10 text-sm border border-gray-300 rounded focus:outline-none focus:border-navy" />
+            <button type="button" onclick="toggleInputVisibility('role-pin-input', this)" title="PIN पहा / लपवा"
+              class="absolute right-2.5 text-xs text-gray-500 hover:text-navy px-1 py-0.5">👁️</button>
+          </div>
+          <p id="role-pin-hint" class="text-[11px] text-gray-500"></p>
+        </div>
+
+        <p id="role-error-msg" class="text-xs text-red-600 font-medium hidden"></p>
+      </div>
+
+      <div class="mt-5 pt-4 border-t border-gray-200 flex justify-end gap-2">
+        <button type="button" onclick="closeRoleModal()" class="px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50">
+          रद्द करा (Cancel)
+        </button>
+        <button type="button" onclick="applyRoleChange()" class="px-4 py-2 text-xs font-semibold text-white bg-navy rounded hover:bg-navy-light">
+          पुष्टी करा (Switch Role)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PIN / PASSWORD CHANGE & RESET MODAL ==================== -->
+  <div id="pin-manager-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white border border-gray-200 rounded-lg max-w-md w-full p-4 sm:p-5 shadow-xl my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-gray-200 pb-3 mb-3.5">
+        <div>
+          <h3 class="text-base font-bold text-navy">🔑 PIN / पासवर्ड बदला किंवा रीसेट करा</h3>
+          <p class="text-[11px] text-gray-500 mt-0.5">नवीन PIN सेव्ह केल्यावर Google Drive द्वारे सर्व मोबाईलवर अपडेट होतो.</p>
+        </div>
+        <button type="button" onclick="closePinManagerModal()" class="px-2 py-1 text-xs text-gray-500 hover:text-gray-800 border border-gray-200 rounded">✕</button>
+      </div>
+
+      <!-- Mode Tabs: Change vs Forgot/Reset -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-stone-100 rounded-lg border border-stone-200 mb-3.5 text-xs">
+        <button id="pm-tab-change" type="button" onclick="switchPinManagerMode('change')"
+          class="py-1.5 px-2.5 rounded-md font-semibold bg-navy text-white transition">
+          १. जुन्या PIN ने बदला
+        </button>
+        <button id="pm-tab-forgot" type="button" onclick="switchPinManagerMode('forgot')"
+          class="py-1.5 px-2.5 rounded-md font-medium text-gray-700 hover:text-navy transition">
+          २. PIN विसरलात? रीसेट करा
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">कोणत्या रोलचा PIN बदलायचा आहे? *</label>
+          <select id="pm-target-role" onchange="updatePinManagerRoleHint()" class="w-full px-3 py-2 border border-gray-300 rounded bg-white text-sm font-medium">
+            <option value="admin">अध्यक्ष / Admin PIN</option>
+            <option value="khajindar">खजिनदार व २ सहाय्यक (Khajindar Team) PIN</option>
+            <option value="karyakarta">सर्व कार्यकर्ता (All Karyakarta) PIN</option>
+          </select>
+        </div>
+
+        <!-- Mode 1: Change using Current PIN -->
+        <div id="pm-current-wrap">
+          <label id="pm-current-label" class="block font-semibold text-gray-700 mb-1">सध्याचा (जुना) PIN टाका *</label>
+          <div class="relative flex items-center">
+            <input id="pm-current-pin" type="password" placeholder="सध्याचा PIN प्रविष्ट करा"
+              class="w-full px-3 py-2 pr-10 text-sm border border-gray-300 rounded focus:outline-none focus:border-navy" />
+            <button type="button" onclick="toggleInputVisibility('pm-current-pin', this)"
+              class="absolute right-2.5 text-xs text-gray-500 hover:text-navy px-1 py-0.5">👁️</button>
+          </div>
+          <p id="pm-current-hint" class="text-[11px] text-gray-500 mt-1"></p>
+        </div>
+
+        <!-- Mode 2: Forgot PIN -> Master Recovery Code -->
+        <div id="pm-recovery-wrap" class="hidden space-y-2">
+          <div class="p-2.5 rounded bg-amber-50 border border-amber-200 text-[11px] text-amber-900 leading-relaxed">
+            <strong>PIN विसरल्यास:</strong> मंडळाचा <strong>Master Recovery Code</strong> टाका (किंवा मंडळाच्या अधिकृत ईमेल <span class="font-mono font-semibold">malvanisamaj219@gmail.com</span> वरून समन्वय साधा).
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Master Recovery Code टाका *</label>
+            <div class="relative flex items-center">
+              <input id="pm-recovery-code" type="password" placeholder="Master Recovery Code प्रविष्ट करा"
+                class="w-full px-3 py-2 pr-10 text-sm border border-gray-300 rounded focus:outline-none focus:border-navy" />
+              <button type="button" onclick="toggleInputVisibility('pm-recovery-code', this)"
+                class="absolute right-2.5 text-xs text-gray-500 hover:text-navy px-1 py-0.5">👁️</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- New PIN & Confirm New PIN -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 border-t border-gray-200">
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">नवीन PIN टाका (किमान ४ अक्षरे/अंक) *</label>
+            <div class="relative flex items-center">
+              <input id="pm-new-pin" type="password" placeholder="उदा. SMM2028"
+                class="w-full px-3 py-2 pr-9 text-sm border border-gray-300 rounded focus:outline-none focus:border-navy" />
+              <button type="button" onclick="toggleInputVisibility('pm-new-pin', this)"
+                class="absolute right-2 text-xs text-gray-500 hover:text-navy px-1 py-0.5">👁️</button>
+            </div>
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">नवीन PIN पुन्हा टाका (Confirm) *</label>
+            <div class="relative flex items-center">
+              <input id="pm-confirm-pin" type="password" placeholder="पुन्हा नवीन PIN टाका"
+                onkeydown="if(event.key==='Enter') saveUpdatedPin()"
+                class="w-full px-3 py-2 pr-9 text-sm border border-gray-300 rounded focus:outline-none focus:border-navy" />
+              <button type="button" onclick="toggleInputVisibility('pm-confirm-pin', this)"
+                class="absolute right-2 text-xs text-gray-500 hover:text-navy px-1 py-0.5">👁️</button>
+            </div>
+          </div>
+        </div>
+
+        <p id="pm-error-msg" class="text-xs text-red-600 font-semibold hidden"></p>
+      </div>
+
+      <div class="mt-5 pt-4 border-t border-gray-200 flex flex-wrap items-center justify-between gap-2">
+        <button id="pm-reset-default-btn" type="button" onclick="resetPinToFactoryDefault()"
+          class="hidden px-2.5 py-2 text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded hover:bg-amber-100">
+          Default PIN वर रीसेट करा
+        </button>
+        <div class="flex gap-2 ml-auto">
+          <button type="button" onclick="closePinManagerModal()" class="px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50">
+            रद्द करा
+          </button>
+          <button id="pm-save-btn" type="button" onclick="saveUpdatedPin()" class="px-4 py-2 text-xs font-semibold text-white bg-navy rounded hover:bg-navy-light">
+            नवीन PIN सेव्ह करा
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE REALTIME DATABASE SYNC SETUP MODAL ==================== -->
+  <div id="drive-sync-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white border border-gray-200 rounded-lg max-w-lg w-full p-4 sm:p-5 shadow-xl my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-gray-200 pb-3 mb-4">
+        <div>
+          <h3 class="text-base font-bold text-navy">🔥 Firebase Realtime Database ऑटो-सिंक सेटअप</h3>
+          <p class="text-[11px] text-gray-500 mt-0.5">प्रोजेक्ट: <span class="font-mono text-navy">sindhudurg-mitra-mandal-trust</span> (Singapore)</p>
+        </div>
+        <button type="button" onclick="closeDriveSyncModal()" class="px-2 py-1 text-xs text-gray-500 hover:text-gray-800 border border-gray-200 rounded">✕</button>
+      </div>
+
+      <div class="space-y-3.5 text-xs">
+        <div class="p-3 rounded-lg bg-navy-subtle border border-gold/30 text-gray-800 leading-relaxed">
+          <strong>🔥 थेट क्लाउड सिंक (Firebase Spark Plan):</strong><br/>
+          तुमचा डेटा ब्राउझरच्या <span class="font-mono font-semibold">localStorage</span> मध्ये सेव्ह होऊन आपोआप <strong>Firebase Realtime Database</strong> वर सर्व कार्यकर्त्यांच्या मोबाईलसोबत सुरक्षितपणे मर्ज व सिंक होतो.
+        </div>
+
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Firebase Realtime Database URL *</label>
+          <input id="drive-url-input" type="url" placeholder="https://sindhudurg-mitra-mandal-trust-default-rtdb.asia-southeast1.firebasedatabase.app"
+            class="w-full px-3 py-2 text-xs font-mono bg-white border border-gray-300 rounded focus:outline-none focus:border-navy" />
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-gray-800 cursor-pointer">
+          <input id="drive-autosync-chk" type="checkbox" class="rounded border-gray-300 text-navy" />
+          <span>प्रत्येक नवीन वर्गणी / देणगी / लाणी नोंदीनंतर <strong>आपोआप Firebase वर सिंक करा</strong></span>
+        </label>
+
+        <div id="drive-sync-meta" class="text-[11px] text-gray-500 bg-gray-50 border border-gray-200 rounded p-2.5">
+          शेवटचे सिंक: अद्याप झालेले नाही
+        </div>
+
+        <p id="drive-sync-error" class="text-xs text-red-600 font-semibold hidden"></p>
+      </div>
+
+      <div class="mt-5 pt-4 border-t border-gray-200 flex flex-wrap items-center justify-between gap-2">
+        <div class="w-full pt-2.5 mt-1 border-t border-gray-200 space-y-2">
+          <div class="text-[11px] font-bold text-navy">🔐 Firebase Email/Password Auth (पर्यायी — Rules मध्ये auth != null साठी)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="fb-auth-apikey" type="text" placeholder="Web API Key (AIza...)" class="px-2.5 py-1.5 text-[11px] font-mono bg-white border border-gray-300 rounded" />
+            <input id="fb-auth-email" type="email" placeholder="User Email" class="px-2.5 py-1.5 text-[11px] bg-white border border-gray-300 rounded" />
+            <input id="fb-auth-pass" type="password" placeholder="Password" class="px-2.5 py-1.5 text-[11px] bg-white border border-gray-300 rounded" />
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="fb-auth-status" class="text-[11px] text-gray-600">Auth स्थिती: लॉगिन केलेले नाही (Public/Token-free मोड)</span>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="handleFirebaseModalSignIn()" class="px-2.5 py-1 text-[11px] font-semibold text-white bg-emerald-700 rounded hover:bg-emerald-800">
+                Auth Sign In
+              </button>
+              <button type="button" onclick="handleFirebaseModalSignOut()" class="px-2.5 py-1 text-[11px] font-medium text-gray-700 bg-gray-100 border border-gray-300 rounded hover:bg-gray-200">
+                Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+        <button type="button" onclick="pullFromGoogleDriveOnly()" class="px-3 py-2 text-xs font-semibold text-navy bg-navy-subtle border border-navy/20 rounded hover:bg-navy hover:text-white transition">
+          ⬇ Firebase मधून डेटा आणा
+        </button>
+        <div class="flex gap-2 ml-auto">
+          <button type="button" onclick="closeDriveSyncModal()" class="px-3 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50">
+            बंद करा
+          </button>
+          <button type="button" onclick="saveDriveSyncConfig()" class="px-4 py-2 text-xs font-semibold text-white bg-navy rounded hover:bg-navy-light">
+            सेव्ह करा व सिंक करा
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PRINT DATA SELECTION MODAL ==================== -->
+  <div id="print-options-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white border border-gray-200 rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-xl my-auto max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-gray-200 pb-3 mb-3 shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-navy">🖨️ कोणता डेटा प्रिंट करायचा ते निवडा (Print Data Options)</h3>
+          <p id="print-modal-role-sub" class="text-xs text-gray-500 mt-0.5">आवश्यक विभागासमोरील 'प्रिंट' दाबा किंवा अनेक विभाग निवडून एकत्र प्रिंट करा.</p>
+        </div>
+        <button type="button" onclick="closePrintOptionsModal()" class="px-2.5 py-1 text-xs text-gray-500 hover:text-gray-800 border border-gray-200 rounded-lg">✕</button>
+      </div>
+
+      <!-- Financial Filters (Khajanchi / Admin / Karyakarta) -->
+      <div id="print-financial-filters" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 mb-3 rounded-xl bg-amber-50/70 border border-amber-200 text-xs shrink-0">
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">कार्यकर्ता निवडा (Karyakarta):</label>
+          <select id="print-filter-karyakarta" class="w-full px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg text-xs font-medium">
+            <option value="ALL">सर्व कार्यकर्ता एकत्रित (All)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">पेमेंट स्थिती (Status):</label>
+          <select id="print-filter-status" class="w-full px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg text-xs font-medium">
+            <option value="ALL">सर्व नोंदी (Paid + Pending)</option>
+            <option value="Paid">फक्त जमा झालेले (Paid Only)</option>
+            <option value="Pending">फक्त बाकी राहिलेले (Pending Only)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">व्यवहार माध्यम (Mode):</label>
+          <select id="print-filter-mode" class="w-full px-2.5 py-1.5 bg-white border border-gray-300 rounded-lg text-xs font-medium">
+            <option value="ALL">सर्व माध्यम (All Modes)</option>
+            <option value="UPI">📱 फक्त UPI</option>
+            <option value="Cash">💵 फक्त रोख (Cash)</option>
+            <option value="OTHER">🏦 Bank Transfer / Cheque</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Quick Multi-Select Chips -->
+      <div class="flex flex-wrap items-center gap-1.5 mb-3 text-[11px] shrink-0">
+        <button id="btn-print-sel-fin" type="button" onclick="selectPrintPreset('financial')" class="px-2.5 py-1 font-semibold rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100">
+          💰 सर्व आर्थिक अहवाल निवडा
+        </button>
+        <button type="button" onclick="selectPrintPreset('all')" class="px-2.5 py-1 font-semibold rounded-full bg-navy-subtle text-navy border border-navy/20 hover:bg-navy hover:text-white">
+          ☑ सर्व विभाग निवडा
+        </button>
+        <button type="button" onclick="selectPrintPreset('none')" class="px-2.5 py-1 font-medium rounded-full bg-gray-100 text-gray-700 border border-gray-200 hover:bg-gray-200">
+          ✕ निवड काढा
+        </button>
+      </div>
+
+      <!-- Dynamic Module Options List -->
+      <div id="print-options-list" class="overflow-y-auto space-y-2 pr-1 flex-1 text-xs"></div>
+
+      <div class="mt-4 pt-3 border-t border-gray-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button type="button" onclick="closePrintOptionsModal()" class="px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+          बंद करा (Cancel)
+        </button>
+        <div class="flex flex-wrap items-center gap-2 ml-auto">
+          <button type="button" onclick="exportSelectedModulesExcel()" class="px-3.5 py-2 text-xs sm:text-sm font-bold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 shadow-xs transition">
+            📊 निवडलेला डेटा Excel (.xlsx) डाउनलोड करा
+          </button>
+          <button type="button" onclick="printSelectedModules()" class="px-3.5 py-2 text-xs sm:text-sm font-semibold text-navy bg-navy-subtle border border-navy/30 rounded-lg hover:bg-navy hover:text-white transition">
+            🖨️ प्रिंट (Print)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CREATE / EDIT SAMMELAN MODAL ==================== -->
+  <div id="new-sammelan-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white border border-gray-200 rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-xl my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-gray-200 pb-3 mb-4">
+        <div>
+          <h3 class="text-base font-bold text-navy">📅 नवीन वार्षिक संमेलन जोडा (Create Sammelan)</h3>
+          <p class="text-[11px] text-gray-500 mt-0.5">भविष्यातील संमेलनासाठी स्वतंत्र पावती क्रमांक, हिशेब व ऑडिट नोंद तयार होईल.</p>
+        </div>
+        <button type="button" onclick="closeNewSammelanModal()" class="px-2.5 py-1 text-xs text-gray-500 hover:text-gray-800 border border-gray-200 rounded-lg">✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">संमेलन क्रमांक (Edition No.) *</label>
+          <input id="ns-edition" type="number" min="1" placeholder="उदा. 21" oninput="autoFillNewSammelanDefaults()" class="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">वर्ष (Year) *</label>
+          <input id="ns-year" type="number" min="2020" max="2100" placeholder="उदा. 2028" oninput="autoFillNewSammelanDefaults()" class="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-semibold text-gray-700 mb-1">संमेलनाचे अधिकृत नाव (Official Title) *</label>
+          <input id="ns-title" type="text" placeholder="उदा. २१ वे वार्षिक स्नेहसंमेलन २०२८" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-semibold" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">संमेलन दिनांक (तारीख)</label>
+          <input id="ns-date" type="text" placeholder="उदा. रविवार, २३ जानेवारी २०२८" class="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">संमेलन स्थळ (Venue)</label>
+          <input id="ns-venue" type="text" placeholder="उदा. नरोत्तम झवेरी हॉल, पालडी, अहमदाबाद" class="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">वर्गणी पावती प्रीफिक्स</label>
+          <input id="ns-vprefix" type="text" placeholder="SMM-2028-" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">देणगी पावती प्रीफिक्स</label>
+          <input id="ns-dprefix" type="text" placeholder="DON-2028-" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">स्थिती (Status)</label>
+          <select id="ns-status" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white">
+            <option value="upcoming">भविष्यातील (Upcoming)</option>
+            <option value="active">सध्या चालू (Active)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">मागील वर्षीची शिल्लक (Opening Balance ₹)</label>
+          <input id="ns-opening" type="number" value="0" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-right font-semibold" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="flex items-center gap-2 text-xs text-gray-800 cursor-pointer">
+            <input id="ns-set-active" type="checkbox" class="rounded border-gray-300 text-navy" />
+            <span>तयार झाल्यावर हेच संमेलन <strong>सक्रिय (Active)</strong> करा</span>
+          </label>
+        </div>
+      </div>
+      <div class="mt-5 pt-4 border-t border-gray-200 flex justify-end gap-2">
+        <button type="button" onclick="closeNewSammelanModal()" class="px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">रद्द करा</button>
+        <button type="button" onclick="createNewSammelanFromModal()" class="px-4 py-2 text-xs font-bold text-white bg-navy rounded-lg hover:bg-navy-light">✔ नवीन संमेलन सेव्ह करा</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TRUST PROFILE EDIT MODAL ==================== -->
+  <div id="trust-profile-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white border border-gray-200 rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-xl my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-gray-200 pb-3 mb-4">
+        <div>
+          <h3 class="text-base font-bold text-navy">🏛️ नोंदणीकृत ट्रस्ट माहिती (Trust Audit Profile)</h3>
+          <p class="text-[11px] text-gray-500 mt-0.5">ही माहिती सर्व पावत्या व ऑडिट अहवालांवर आपोआप छापली जाईल.</p>
+        </div>
+        <button type="button" onclick="closeTrustProfileModal()" class="px-2.5 py-1 text-xs text-gray-500 hover:text-gray-800 border border-gray-200 rounded-lg">✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="sm:col-span-2">
+          <label class="block font-semibold text-gray-700 mb-1">ट्रस्टचे अधिकृत नाव *</label>
+          <input id="tp-name" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-semibold" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Trust Reg. No.</label>
+          <input id="tp-regno" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Society Reg. No.</label>
+          <input id="tp-socno" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">नोंदणी दिनांक</label>
+          <input id="tp-regdate" type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Trust PAN No. (ऑडिटसाठी)</label>
+          <input id="tp-pan" type="text" placeholder="उदा. AABTS1234A" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono uppercase" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">12A / 80G क्रमांक (असल्यास)</label>
+          <input id="tp-80g" type="text" placeholder="पर्यायी (Optional)" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">अधिकृत UPI ID</label>
+          <input id="tp-upi" type="text" placeholder="9033262351@yescred" class="w-full px-3 py-2 border border-gray-300 rounded-lg font-mono" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-semibold text-gray-700 mb-1">बँक खाते तपशील (Bank Name, A/c No., IFSC)</label>
+          <input id="tp-bank" type="text" placeholder="उदा. SBI / Bank of Baroda, A/c ..., IFSC ..." class="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block font-semibold text-gray-700 mb-1">ट्रस्ट कार्यालय पत्ता व ईमेल</label>
+          <input id="tp-address" type="text" placeholder="अहमदाबाद, गुजरात • malvanisamaj219@gmail.com" class="w-full px-3 py-2 border border-gray-300 rounded-lg" />
+        </div>
+        <div class="sm:col-span-2 p-3 rounded-xl bg-amber-50 border border-amber-200">
+          <label class="block font-semibold text-amber-950 mb-1">💳 नवीन सदस्यत्व फी (New Member Fee ₹ — Admin / Khajanchi Fixed) *</label>
+          <input id="tp-new-member-fee" type="number" min="1" value="1000" class="w-full px-3 py-2 border border-amber-300 rounded-lg bg-white font-bold text-navy" />
+          <p class="text-[11px] text-amber-900/80 mt-1">सदस्यांना व कार्यकर्त्यांना हीच फी रक्कम लॉक केलेली दिसेल.</p>
+        </div>
+      </div>
+      <div class="mt-5 pt-4 border-t border-gray-200 flex justify-end gap-2">
+        <button type="button" onclick="closeTrustProfileModal()" class="px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">रद्द करा</button>
+        <button type="button" onclick="saveTrustProfileFromModal()" class="px-4 py-2 text-xs font-bold text-white bg-navy rounded-lg hover:bg-navy-light">✔ ट्रस्ट माहिती सेव्ह करा</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DIGITAL PAYMENT VOUCHER / BILL / 80G / THARAV MODAL ==================== -->
+  <div id="pro-doc-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-2.5 sm:p-4 overflow-y-auto">
+    <div class="bg-white border border-gray-200 rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-xl my-auto max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-gray-200 pb-3 mb-4 shrink-0">
+        <h3 id="pro-doc-modal-title" class="text-base font-bold text-navy">अधिकृत दस्तऐवज</h3>
+        <button type="button" onclick="closeProDocModal()" class="px-2.5 py-1 text-xs text-gray-500 hover:text-gray-800 border border-gray-200 rounded-lg">✕</button>
+      </div>
+      <div id="pro-doc-modal-body" class="overflow-y-auto flex-1 pr-1"></div>
+      <div class="mt-4 pt-3 border-t border-gray-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button id="pro-doc-png-btn" type="button" class="px-3.5 py-2 text-xs font-semibold text-navy bg-navy-subtle border border-navy/25 rounded-lg hover:bg-navy hover:text-white transition">
+          ⬇ इमेज सेव्ह (PNG)
+        </button>
+        <div class="flex gap-2 ml-auto">
+          <button type="button" onclick="closeProDocModal()" class="px-3.5 py-2 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50">
+            बंद करा
+          </button>
+          <button id="pro-doc-print-btn" type="button" class="px-4 py-2 text-xs font-bold text-white bg-navy rounded-lg hover:bg-navy-light">
+            🖨️ प्रिंट / PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ALREADY REGISTERED POPUP MODAL ==================== -->
+  <div id="already-registered-popup-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/55 p-4">
+    <div class="bg-white border border-red-200 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-start gap-3">
+        <span class="text-2xl shrink-0">⚠️</span>
+        <div>
+          <h3 class="text-base font-bold text-red-700">Already Registered</h3>
+          <p id="already-registered-popup-msg" class="text-sm text-gray-800 mt-1.5 leading-relaxed">
+            You are already registered, please login by clicking Already Registered.
+          </p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-3 border-t border-stone-200">
+        <button type="button" onclick="closeAlreadyRegisteredPopup()"
+          class="px-3.5 py-2 text-xs font-semibold text-gray-700 bg-stone-100 hover:bg-stone-200 rounded-lg">
+          Close
+        </button>
+        <button type="button" onclick="goToAlreadyRegisteredFromPopup()"
+          class="px-4 py-2 text-xs font-bold text-white bg-navy hover:bg-navy-light rounded-lg">
+          Already Registered →
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== REGISTERED MEMBER PASSWORD RESET MODAL ==================== -->
+  <div id="member-password-reset-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/55 p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white border border-stone-200 rounded-2xl max-w-md w-full p-4 sm:p-6 shadow-2xl space-y-4 my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-navy">🔑 Registered Member Password Reset</h3>
+          <p class="text-[11px] text-gray-500 mt-0.5">Membership ID व नोंदणीकृत १० अंकी मोबाईल नंबरने नवीन Password सेट करा.</p>
+        </div>
+        <button type="button" onclick="closeMemberPasswordResetModal()" class="px-2.5 py-1 text-xs text-gray-500 hover:text-gray-800 border border-stone-200 rounded-lg">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Membership ID (सदस्यत्व क्रमांक) *</label>
+          <input id="mpr-member-id" type="text" placeholder="उदा. SMM-MEM-0001"
+            class="w-full px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-navy uppercase" />
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">नोंदणीकृत १० अंकी मोबाईल नंबर *</label>
+          <input id="mpr-mobile" type="tel" placeholder="१० अंकी मोबाईल नंबर टाका"
+            class="w-full px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-navy" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 border-t border-stone-200">
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">नवीन Password (किमान ४ अक्षरे/अंक) *</label>
+            <div class="relative flex items-center">
+              <input id="mpr-new-pass" type="password" placeholder="नवीन Password टाका"
+                class="w-full px-3 py-2 pr-9 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-navy" />
+              <button type="button" onclick="toggleInputVisibility('mpr-new-pass', this)"
+                class="absolute right-2 text-xs text-gray-500 hover:text-navy px-1 py-0.5">👁️</button>
+            </div>
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">नवीन Password पुन्हा टाका *</label>
+            <div class="relative flex items-center">
+              <input id="mpr-confirm-pass" type="password" placeholder="पुन्हा टाका"
+                onkeydown="if(event.key==='Enter') submitMemberPasswordReset()"
+                class="w-full px-3 py-2 pr-9 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-navy" />
+              <button type="button" onclick="toggleInputVisibility('mpr-confirm-pass', this)"
+                class="absolute right-2 text-xs text-gray-500 hover:text-navy px-1 py-0.5">👁️</button>
+            </div>
+          </div>
+        </div>
+        <p id="mpr-error-msg" class="text-xs text-red-600 font-semibold hidden"></p>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t border-stone-200">
+        <button type="button" onclick="closeMemberPasswordResetModal()"
+          class="px-3.5 py-2 text-xs font-semibold text-gray-700 bg-stone-100 hover:bg-stone-200 rounded-lg">
+          रद्द करा
+        </button>
+        <button type="button" onclick="submitMemberPasswordReset()"
+          class="px-4 py-2 text-xs font-bold text-white heritage-hero-bg rounded-lg hover:opacity-95">
+          ✔ Password Reset करा
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-box" class="no-print fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-md z-50 hidden">
+    <div id="toast-content" class="px-4 py-2.5 rounded border text-xs font-medium shadow-md bg-navy text-white border-navy-dark">
+      सेव्ह झाले
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+    <script src="js/01-firebase-sync.js?v=20270101_5"></script>
+  <script src="js/02-auth-roles.js?v=20270101_5"></script>
+  <script src="js/03-member-portal.js?v=20270101_5"></script>
+  <script src="js/04-state-navigation.js?v=20270101_5"></script>
+  <script src="js/05-directory-committees.js?v=20270101_5"></script>
+  <script src="js/06-registrations-lani.js?v=20270101_5"></script>
+  <script src="js/07-donations-regfees.js?v=20270101_5"></script>
+  <script src="js/08-receipts-whatsapp.js?v=20270101_5"></script>
+  <script src="js/09-budget-hisheb.js?v=20270101_5"></script>
+  <script src="js/10-backup-print-excel.js?v=20270101_5"></script>
+  <script src="js/11-trust-audit-sammelans.js?v=20270101_5"></script>
+  <script src="js/12-trust-pro-suite.js?v=20270101_5"></script>
+  <script src="js/13-archive-init.js?v=20270101_5"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js?v=20270101_5').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
