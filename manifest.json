@@ -1,0 +1,20 @@
+{
+  "name": "Sindhudurg Mitra Mandal Trust Portal",
+  "short_name": "SMMT Portal",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#E9D9C9",
+  "theme_color": "#1E6F72",
+  "icons": [
+    {
+      "src": "assets/logo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
