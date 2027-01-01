@@ -1671,13 +1671,13 @@
       page6SubTab = tabId;
       page6SubCardOpen = true;
       renderAll();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo(0, 0);
     }
 
     function closePage6SubCard() {
       page6SubCardOpen = false;
       renderAll();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo(0, 0);
     }
 
     renderPage6SammelansAndAudit = function() {

@@ -8,7 +8,7 @@
       regSubCardOpen = true;
       saveState(false);
       renderAll();
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      window.scrollTo(0, 0);
     }
 
     function closeRegSubCard() {
@@ -16,7 +16,7 @@
       regSubCardOpen = false;
       saveState(false);
       renderAll();
-      window.scrollTo({ top: 0, behavior: 'instant' });
+      window.scrollTo(0, 0);
     }
 
     function renderPage4Registrations() {
