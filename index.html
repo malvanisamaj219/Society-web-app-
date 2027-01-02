@@ -60,7 +60,7 @@
   </script>
 
   <!-- Ultra-Modern Community UI (Outer + Internal Components) -->
-    <link rel="stylesheet" href="css/style.css?v=20270101_5" />
+    <link rel="stylesheet" href="css/style.css?v=20270102_1" />
   <link rel="manifest" href="manifest.json" />
 </head>
 <body class="bg-white text-gray-900 antialiased min-h-screen flex flex-col">
@@ -320,11 +320,14 @@
 
               <div id="login-name-box">
                 <label id="login-user-label" class="block text-xs font-semibold text-gray-700 mb-1.5">Mobile Number *</label>
-                <input id="login-karyakarta-name" type="text" placeholder="१० अंकी मोबाईल नंबर टाका"
-                  oninput="if (selectedLoginRole === 'member' && memberPortalChoice === 'new' && normMobile10(this.value).length === 10) checkAndRedirectIfAlreadyRegistered(this.value);"
+                <div id="login-id-prefix-wrap" class="smm-prefix-wrap flex items-stretch border border-stone-300 rounded-lg overflow-hidden bg-white focus-within:border-navy focus-within:ring-2 focus-within:ring-navy/15">
+                  <span id="login-mem-prefix" class="hidden items-center px-3 bg-stone-100 border-r border-stone-300 text-xs sm:text-sm font-bold text-navy select-none whitespace-nowrap">SMM-MEM-</span>
+                  <input id="login-karyakarta-name" type="text" placeholder="१० अंकी मोबाईल नंबर टाका"
+                    oninput="handleLoginUserInput(this)"
                     onchange="if (selectedLoginRole === 'member' && memberPortalChoice === 'new') checkAndRedirectIfAlreadyRegistered(this.value);"
                     onkeydown="if(event.key==='Enter') handleLoginSubmit()"
-                  class="w-full px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-navy" />
+                    class="flex-1 min-w-0 px-3.5 py-2.5 text-sm bg-white border-0 focus:outline-none" />
+                </div>
                 <p id="login-user-hint" class="text-[11px] text-gray-500 mt-1 hidden"></p>
               </div>
 
@@ -385,51 +388,85 @@
                 <div class="text-[10px] sm:text-[11px] font-semibold text-gray-600">Trust Reg. No.: GUJ/23664/AHMEDABAD • Society Reg. No.: F/23245/Ahmedabad (Dt. 30/10/2026)</div>
               </div>
             </div>
-            <!-- Mobile-only Tools Toggle Button -->
-            <button id="mobile-tools-toggle" type="button" onclick="toggleMobileHeaderTools()"
-              class="lg:hidden shrink-0 px-2.5 py-1.5 text-xs font-semibold text-navy bg-navy-subtle border border-navy/25 rounded hover:bg-navy hover:text-white transition">
-              ☰ पर्याय
-            </button>
+
           </div>
 
-          <!-- Always-visible Role & Logout Strip on Mobile + Full Utility Bar on Desktop -->
-          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <button id="header-active-sammelan-btn" type="button" onclick="goToPage(6)" title="सध्याचे संमेलन बदला किंवा ऑडिट यादी पहा" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold text-amber-950 bg-amber-50 border border-amber-300 rounded hover:bg-amber-100 transition max-w-[65vw] truncate">
-              📅 २० वे वार्षिक स्नेहसंमेलन २०२७
-            </button>
-            <button id="role-badge-btn" type="button" onclick="openRoleModal()" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold text-navy bg-navy-subtle border border-navy/30 rounded hover:bg-navy hover:text-white transition max-w-[65vw] truncate">
-              रोल: कार्यकर्ता
-            </button>
-            <button type="button" onclick="logoutToLoginScreen()" title="लॉगआउट करा (Logout)" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-100 transition">
-              🚪 लॉगआउट
-            </button>
-            <span id="autosave-indicator" class="text-[11px] sm:text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded hidden md:inline-flex items-center">
-              सेव्ह झाले (Saved)
-            </span>
+          <!-- Clean Responsive Right Utility Bar: Role Pill + Saved Status + Settings Gear Menu + Logout Icon -->
+          <div class="header-actions flex flex-wrap items-center justify-between lg:justify-end gap-1.5 sm:gap-2 relative">
+            <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+              <button id="header-active-sammelan-btn" type="button" onclick="goToPage(6)" title="सध्याचे संमेलन बदला किंवा ऑडिट यादी पहा" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-bold text-amber-950 bg-amber-50 border border-amber-300 rounded-lg hover:bg-amber-100 transition max-w-[190px] sm:max-w-[240px] truncate">
+                📅 २० वे वार्षिक स्नेहसंमेलन २०२७
+              </button>
+              <button id="role-badge-btn" type="button" onclick="openRoleModal()" class="px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold text-navy bg-navy-subtle border border-navy/30 rounded-lg hover:bg-navy hover:text-white transition max-w-[190px] truncate">
+                रोल: कार्यकर्ता
+              </button>
+              <span id="autosave-indicator" class="text-[10.5px] sm:text-[11px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-full inline-flex items-center gap-1 whitespace-nowrap">
+                ✔ सेव्ह झाले
+              </span>
+            </div>
 
-            <!-- Collapsible Secondary Utility Buttons on Mobile, Inline on Desktop -->
-            <div id="mobile-header-tools" class="hidden lg:flex flex-wrap items-center gap-1.5 sm:gap-2 w-full lg:w-auto pt-2 lg:pt-0 mt-1 lg:mt-0 border-t lg:border-t-0 border-gray-200">
-              <button id="header-drive-sync-btn" type="button" onclick="handleHeaderDriveSyncClick()" title="Firebase Realtime Database वर आत्ताच डेटा सिंक करा" class="px-2.5 py-1.5 text-xs font-semibold text-navy bg-navy-subtle border border-navy/25 rounded hover:bg-navy hover:text-white transition">
-                🔥 Firebase सिंक
-              </button>
-              <button id="header-drive-cfg-btn" type="button" onclick="openDriveSyncModal()" title="Firebase Realtime Database URL सेटअप" class="px-2.5 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50 transition">
-                ⚙️ Firebase सेटअप
-              </button>
-              <button type="button" onclick="exportBackup()" title="डेटा बॅकअप JSON फाईल डाउनलोड करा (Export)" class="px-2.5 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50 transition">
-                ⬇ बॅकअप (Export)
-              </button>
-              <label id="header-import-btn" title="बॅकअप JSON फाईल अपलोड करा (Import)" class="px-2.5 py-1.5 text-xs font-medium text-gray-700 bg-white border border-gray-300 rounded hover:bg-gray-50 transition cursor-pointer">
-                ⬆ बॅकअप (Import)
-                <input type="file" id="import-file-input" accept=".json" class="hidden" onchange="importBackup(event)" />
-              </label>
-              <button id="header-pin-btn" type="button" onclick="openPinManagerModal('admin')" class="px-2.5 py-1.5 text-xs font-medium text-navy bg-navy-subtle border border-navy/25 rounded hover:bg-navy hover:text-white transition">
-                🔑 PIN बदला
-              </button>
-              <button id="header-reset-btn" type="button" onclick="openResetModal()" title="अधिकृत रीसेट (Authorized Reset)" class="px-2.5 py-1.5 text-xs font-medium text-red-700 bg-white border border-red-200 rounded hover:bg-red-50 transition">
-                🗑️ रीसेट (Reset)
-              </button>
-              <button type="button" onclick="printFullReport()" title="आवश्यक डेटा निवडा व प्रिंट करा (Print Data)" class="px-3 py-1.5 text-xs font-semibold text-white bg-navy rounded hover:bg-navy-light transition">
-                🖨️ डेटा प्रिंट (Print Data)
+            <div class="flex items-center gap-2 shrink-0 ml-auto lg:ml-0 relative">
+              <!-- Settings Gear Icon holding Firebase Sync, Setup, Export, Print (+ Admin tools) -->
+              <div id="header-settings-wrap" class="relative">
+                <button id="header-settings-btn" type="button" onclick="toggleHeaderSettingsMenu(event)"
+                  title="सेटिंग्ज (Sync, Setup, Backup, Print)" aria-label="Settings" aria-expanded="false"
+                  class="header-icon-btn w-10 h-10 rounded-xl border border-stone-300 bg-white text-navy flex items-center justify-center hover:bg-navy-subtle hover:border-navy shadow-xs transition">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                  </svg>
+                </button>
+
+                <div id="header-settings-menu" role="menu"
+                  class="header-settings-dropdown hidden absolute right-0 top-12 w-60 bg-white border border-stone-200 rounded-2xl shadow-2xl p-1.5 z-50 space-y-0.5 text-xs font-semibold">
+                  <button id="header-drive-sync-btn" type="button" onclick="closeHeaderSettingsMenu(); handleHeaderDriveSyncClick()"
+                    title="Firebase Realtime Database वर आत्ताच डेटा सिंक करा"
+                    class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-navy-subtle text-navy flex items-center gap-2.5 transition">
+                    🔥 Firebase सिंक
+                  </button>
+                  <button id="header-drive-cfg-btn" type="button" onclick="closeHeaderSettingsMenu(); openDriveSyncModal()"
+                    title="Firebase Realtime Database URL सेटअप"
+                    class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-stone-100 text-gray-800 flex items-center gap-2.5 transition">
+                    ⚙️ Firebase सेटअप
+                  </button>
+                  <button id="header-export-btn" type="button" onclick="closeHeaderSettingsMenu(); exportBackup()"
+                    title="डेटा बॅकअप JSON फाईल डाउनलोड करा (Export)"
+                    class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-stone-100 text-gray-800 flex items-center gap-2.5 transition">
+                    ⬇ बॅकअप (Export)
+                  </button>
+                  <button id="header-print-btn" type="button" onclick="closeHeaderSettingsMenu(); printFullReport()"
+                    title="आवश्यक डेटा निवडा व प्रिंट करा (Print Data)"
+                    class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-navy-subtle text-navy flex items-center gap-2.5 transition">
+                    🖨️ डेटा प्रिंट (Print Data)
+                  </button>
+
+                  <div id="header-admin-divider" class="my-1 border-t border-stone-200 hidden"></div>
+                  <label id="header-import-btn" title="बॅकअप JSON फाईल अपलोड करा (Import)"
+                    class="hidden w-full text-left px-3 py-2.5 rounded-xl hover:bg-stone-100 text-gray-800 items-center gap-2.5 transition cursor-pointer">
+                    ⬆ बॅकअप (Import)
+                    <input type="file" id="import-file-input" accept=".json" class="hidden" onchange="closeHeaderSettingsMenu(); importBackup(event)" />
+                  </label>
+                  <button id="header-pin-btn" type="button" onclick="closeHeaderSettingsMenu(); openPinManagerModal('admin')"
+                    class="hidden w-full text-left px-3 py-2.5 rounded-xl hover:bg-navy-subtle text-navy items-center gap-2.5 transition">
+                    🔑 PIN बदला
+                  </button>
+                  <button id="header-reset-btn" type="button" onclick="closeHeaderSettingsMenu(); openResetModal()"
+                    title="अधिकृत रीसेट (Authorized Reset)"
+                    class="hidden w-full text-left px-3 py-2.5 rounded-xl hover:bg-red-50 text-red-700 items-center gap-2.5 transition">
+                    🗑️ रीसेट (Reset)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Logout Icon aligned beside Settings Icon -->
+              <button id="header-logout-btn" type="button" onclick="logoutToLoginScreen()"
+                title="लॉगआउट करा (Logout)" aria-label="Logout"
+                class="header-icon-btn logout-btn w-10 h-10 rounded-xl border border-red-200 bg-red-50 text-red-700 flex items-center justify-center hover:bg-red-100 hover:border-red-300 shadow-xs transition">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                  <polyline points="16 17 21 12 16 7"></polyline>
+                  <line x1="21" y1="12" x2="9" y2="12"></line>
+                </svg>
               </button>
             </div>
           </div>
@@ -1135,13 +1172,18 @@
 
       <div class="space-y-3 text-xs">
         <div>
-          <label class="block font-semibold text-gray-700 mb-1">Membership ID (सदस्यत्व क्रमांक) *</label>
-          <input id="mpr-member-id" type="text" placeholder="उदा. SMM-MEM-0001"
-            class="w-full px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-navy uppercase" />
+          <label class="block font-semibold text-gray-700 mb-1">Membership ID (फक्त अंक टाका) *</label>
+          <div class="smm-prefix-wrap flex items-stretch border border-stone-300 rounded-lg overflow-hidden bg-white focus-within:border-navy">
+            <span class="flex items-center px-3 bg-stone-100 border-r border-stone-300 text-xs sm:text-sm font-bold text-navy select-none">SMM-MEM-</span>
+            <input id="mpr-member-id" type="text" inputmode="numeric" maxlength="6" placeholder="0001"
+              oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)"
+              class="flex-1 min-w-0 px-3 py-2.5 text-sm bg-white border-0 focus:outline-none" />
+          </div>
         </div>
         <div>
           <label class="block font-semibold text-gray-700 mb-1">नोंदणीकृत १० अंकी मोबाईल नंबर *</label>
-          <input id="mpr-mobile" type="tel" placeholder="१० अंकी मोबाईल नंबर टाका"
+          <input id="mpr-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="१० अंकी मोबाईल नंबर टाका"
+            oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"
             class="w-full px-3.5 py-2.5 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-navy" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 border-t border-stone-200">
@@ -1182,30 +1224,31 @@
   </div>
 
   <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toast-box" class="no-print fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-md z-50 hidden">
-    <div id="toast-content" class="px-4 py-2.5 rounded border text-xs font-medium shadow-md bg-navy text-white border-navy-dark">
-      सेव्ह झाले
+  <div id="toast-box" aria-live="polite" class="no-print fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:max-w-md z-[90] hidden">
+    <div id="toast-content" class="px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold shadow-2xl bg-emerald-700 text-white border-emerald-800 flex items-center justify-between gap-3">
+      <span id="toast-text">सेव्ह झाले</span>
+      <button type="button" onclick="document.getElementById('toast-box').classList.add('hidden')" class="text-white/85 hover:text-white font-bold text-xs px-1" aria-label="Close">✕</button>
     </div>
   </div>
 
   <!-- ==================== APPLICATION SCRIPT ==================== -->
-    <script src="js/01-firebase-sync.js?v=20270101_5"></script>
-  <script src="js/02-auth-roles.js?v=20270101_5"></script>
-  <script src="js/03-member-portal.js?v=20270101_5"></script>
-  <script src="js/04-state-navigation.js?v=20270101_5"></script>
-  <script src="js/05-directory-committees.js?v=20270101_5"></script>
-  <script src="js/06-registrations-lani.js?v=20270101_5"></script>
-  <script src="js/07-donations-regfees.js?v=20270101_5"></script>
-  <script src="js/08-receipts-whatsapp.js?v=20270101_5"></script>
-  <script src="js/09-budget-hisheb.js?v=20270101_5"></script>
-  <script src="js/10-backup-print-excel.js?v=20270101_5"></script>
-  <script src="js/11-trust-audit-sammelans.js?v=20270101_5"></script>
-  <script src="js/12-trust-pro-suite.js?v=20270101_5"></script>
-  <script src="js/13-archive-init.js?v=20270101_5"></script>
+    <script src="js/01-firebase-sync.js?v=20270102_1"></script>
+  <script src="js/02-auth-roles.js?v=20270102_1"></script>
+  <script src="js/03-member-portal.js?v=20270102_1"></script>
+  <script src="js/04-state-navigation.js?v=20270102_1"></script>
+  <script src="js/05-directory-committees.js?v=20270102_1"></script>
+  <script src="js/06-registrations-lani.js?v=20270102_1"></script>
+  <script src="js/07-donations-regfees.js?v=20270102_1"></script>
+  <script src="js/08-receipts-whatsapp.js?v=20270102_1"></script>
+  <script src="js/09-budget-hisheb.js?v=20270102_1"></script>
+  <script src="js/10-backup-print-excel.js?v=20270102_1"></script>
+  <script src="js/11-trust-audit-sammelans.js?v=20270102_1"></script>
+  <script src="js/12-trust-pro-suite.js?v=20270102_1"></script>
+  <script src="js/13-archive-init.js?v=20270102_1"></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js?v=20270101_5').catch(() => {});
+        navigator.serviceWorker.register('sw.js?v=20270102_1').catch(() => {});
       });
     }
   </script>
