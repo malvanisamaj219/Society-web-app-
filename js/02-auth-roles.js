@@ -228,11 +228,17 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.loggedIn && ['member', 'karyakarta', 'khajindar', 'admin', 'master'].includes(parsed.role)) {
-            return { loggedIn: true, role: parsed.role, name: String(parsed.name || ''), mobile: String(parsed.mobile || '') };
+            return {
+              loggedIn: true,
+              role: parsed.role,
+              name: String(parsed.name || ''),
+              mobile: String(parsed.mobile || ''),
+              membershipId: String(parsed.membershipId || '')
+            };
           }
         }
       } catch (e) {}
-      return { loggedIn: false, role: 'member', name: '', mobile: '' };
+      return { loggedIn: false, role: 'member', name: '', mobile: '', membershipId: '' };
     }
 
     function saveUserSession() {
@@ -459,7 +465,7 @@
               </div>
               <div>
                 <label class="block font-semibold text-gray-700 mb-1">१० अंकी मोबाईल क्रमांक</label>
-                <input id="ek-mobile" type="tel" maxlength="14" placeholder="उदा. 9876543210" onkeydown="if(event.key==='Enter') saveEditKaryakarta()"
+                <input id="ek-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="उदा. 9876543210" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" onkeydown="if(event.key==='Enter') saveEditKaryakarta()"
                   class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-navy" />
               </div>
               <p id="ek-error" class="hidden text-xs font-semibold text-red-600"></p>
@@ -636,6 +642,53 @@
       } else if (acc.status === 'payment_pending') {
         openMemberWhatsAppMessage(acc.mobile, buildNewMemberFeeRequestWhatsAppMsg(acc));
       }
+    }
+
+    function findApprovedKaryakarta(nameOrMobile) {
+      const q = String(nameOrMobile || '').trim().toLowerCase();
+      const m10 = normMobile10(nameOrMobile);
+      if (!q && !m10) return null;
+      return (Array.isArray(state.karyakartas) ? state.karyakartas : []).find(k => {
+        if (!k || (k.status && k.status !== 'approved')) return false;
+        const kn = String(k.name || '').trim().toLowerCase();
+        const km = normMobile10(k.mobile);
+        return (q && kn === q) || (m10 && m10.length === 10 && km === m10);
+      }) || null;
+    }
+
+    function approveFamilyUpdateRequest(reqId) {
+      if (!canVerifyMembers()) {
+        showToast('फक्त कार्यकर्ता / खजिनदार / अध्यक्ष बदल मंजूर करू शकतात.', 'error');
+        return;
+      }
+      if (!Array.isArray(state.memberAccounts)) state.memberAccounts = [];
+      const req = state.memberAccounts.find(m => m && m.id === reqId && m.requestType === 'family_update');
+      if (!req) return;
+      if (!Array.isArray(state.memberProfiles)) state.memberProfiles = [];
+      const rMid = String(req.membershipId || '').trim().toUpperCase();
+      const rMob = normMobile10(req.mobile);
+      const idx = state.memberProfiles.findIndex(p =>
+        (rMid && String(p.membershipId || '').trim().toUpperCase() === rMid) ||
+        (rMob && rMob.length === 10 && normMobile10(p.mobile) === rMob)
+      );
+      if (idx === -1) {
+        showToast('संबंधित सदस्य प्रोफाइल निर्देशिकेत सापडले नाही.', 'error');
+        return;
+      }
+      state.memberProfiles[idx] = {
+        ...state.memberProfiles[idx],
+        familyMembers: Array.isArray(req.familyMembers) ? req.familyMembers : [],
+        updatedAt: Date.now()
+      };
+      req.status = 'approved';
+      req.approvedBy = userSession.name || userSession.role || 'कार्यकर्ता';
+      req.approvedAt = new Date().toLocaleDateString('mr-IN');
+      req.updatedAt = Date.now();
+      saveState(true, `✔ '${req.name || 'सदस्य'}' यांच्या कुटुंब तपशीलातील बदल मंजूर झाले!`);
+      if (typeof publishRequestStatusToFirebase === 'function') {
+        publishRequestStatusToFirebase(req.trackingId || req.id, 'approved', { area: req.area || '' }).catch(() => {});
+      }
+      renderAll();
     }
 
     function approveMemberAccount(accId, memberType = 'regular') {
@@ -932,14 +985,22 @@
                     </div>
                   </div>
                   <div class="flex flex-wrap items-center gap-1.5 shrink-0">
-                    <button type="button" onclick="approveMemberAccount('${esc(m.id)}', 'regular')"
-                      class="px-2.5 py-1.5 text-[11px] font-bold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition">
-                      1. ✔ Regular Member
-                    </button>
-                    <button type="button" onclick="approveMemberAccount('${esc(m.id)}', 'new')"
-                      class="px-2.5 py-1.5 text-[11px] font-bold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
-                      2. 🆕 New Member (फी)
-                    </button>
+                    ${m.requestType === 'family_update' ? `
+                      <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-900 font-bold text-[10px]">👨‍👩‍👧‍👦 कुटुंब अपडेट</span>
+                      <button type="button" onclick="approveFamilyUpdateRequest('${esc(m.id)}')"
+                        class="px-2.5 py-1.5 text-[11px] font-bold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition">
+                        ✔ कुटुंब बदल मंजूर करा
+                      </button>
+                    ` : `
+                      <button type="button" onclick="approveMemberAccount('${esc(m.id)}', 'regular')"
+                        class="px-2.5 py-1.5 text-[11px] font-bold text-white bg-emerald-600 rounded-lg hover:bg-emerald-700 transition">
+                        1. ✔ Regular Member
+                      </button>
+                      <button type="button" onclick="approveMemberAccount('${esc(m.id)}', 'new')"
+                        class="px-2.5 py-1.5 text-[11px] font-bold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition">
+                        2. 🆕 New Member (फी)
+                      </button>
+                    `}
                     <button type="button" onclick="rejectOrDeleteMemberAccount('${esc(m.id)}')"
                       class="px-2 py-1.5 text-[11px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded-lg hover:bg-red-100 transition">
                       ✕ Reject
@@ -1085,7 +1146,8 @@
       gav: '',
       address: '',
       education: '',
-      occupation: ''
+      occupation: '',
+      email: ''
     };
     let loginMemberRegFamily = [];
 
@@ -1093,7 +1155,7 @@
       loginMemberRegState = {
         fullName: '', age: '', gender: '', maritalStatus: '',
         mobile: '', area: '', taluka: '', gav: '', address: '',
-        education: '', occupation: ''
+        education: '', occupation: '', email: ''
       };
       loginMemberRegFamily = [];
     }
@@ -1144,8 +1206,8 @@
             <input type="number" min="0" max="120" value="${esc(fm.age)}" placeholder="वय (Age)"
               oninput="updateLoginMemberRegFamilyField(${idx}, 'age', this.value)"
               class="px-2.5 py-2 bg-white border border-stone-300 rounded-lg" />
-            <input type="tel" value="${esc(fm.mobile)}" placeholder="मोबाईल नंबर (Optional)"
-              oninput="updateLoginMemberRegFamilyField(${idx}, 'mobile', this.value)"
+            <input type="tel" inputmode="numeric" maxlength="10" value="${esc(fm.mobile)}" placeholder="१० अंकी मोबाईल (Optional)"
+              oninput="this.value=this.value.replace(/\D/g,'').slice(0,10); updateLoginMemberRegFamilyField(${idx}, 'mobile', this.value)"
               class="px-2.5 py-2 bg-white border border-stone-300 rounded-lg" />
             <input type="text" value="${esc(fm.education)}" placeholder="शिक्षण (Education)"
               oninput="updateLoginMemberRegFamilyField(${idx}, 'education', this.value)"
@@ -1169,8 +1231,8 @@
             </div>
             <div>
               <label class="block font-semibold text-gray-700 mb-1">मोबाईल नंबर (WhatsApp) *</label>
-              <input id="lmr-mobile" type="tel" value="${esc(loginMemberRegState.mobile)}" placeholder="१० अंकी मोबाईल नंबर"
-                oninput="updateLoginMemberRegField('mobile', this.value); if (normMobile10(this.value).length === 10) checkAndRedirectIfAlreadyRegistered(this.value);"
+              <input id="lmr-mobile" type="tel" inputmode="numeric" maxlength="10" value="${esc(loginMemberRegState.mobile)}" placeholder="१० अंकी मोबाईल नंबर"
+                oninput="this.value=this.value.replace(/\D/g,'').slice(0,10); updateLoginMemberRegField('mobile', this.value); if (this.value.length === 10) checkAndRedirectIfAlreadyRegistered(this.value);"
                 onchange="checkAndRedirectIfAlreadyRegistered(this.value)"
                 class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg focus:outline-none focus:border-navy" />
             </div>
@@ -1226,6 +1288,12 @@
               <label class="block font-semibold text-gray-700 mb-1">व्यवसाय / नोकरी</label>
               <input type="text" value="${esc(loginMemberRegState.occupation)}" placeholder="व्यवसाय किंवा नोकरी"
                 oninput="updateLoginMemberRegField('occupation', this.value)"
+                class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-gray-700 mb-1">ईमेल (Email — @ आवश्यक, पर्यायी)</label>
+              <input id="lmr-email" type="email" value="${esc(loginMemberRegState.email || '')}" placeholder="उदा. member@example.com"
+                oninput="updateLoginMemberRegField('email', this.value)"
                 class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
             </div>
           </div>
@@ -1325,6 +1393,12 @@
       if (!mob10 || mob10.length !== 10) { showRegErr('कृपया वैध १० अंकी मोबाईल नंबर (WhatsApp) टाका.'); document.getElementById('lmr-mobile')?.focus(); return; }
       if (!area) { showRegErr('कृपया तुमचा विभाग / एरिया निवडा.'); document.getElementById('lmr-area')?.focus(); return; }
       if (!age) { showRegErr('कृपया तुमचे वय (Age) टाका.'); document.getElementById('lmr-age')?.focus(); return; }
+      const regEmail = String(loginMemberRegState.email || '').trim();
+      if (regEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(regEmail)) {
+        showRegErr('कृपया वैध ईमेल पत्ता (@ सह) टाका.');
+        document.getElementById('lmr-email')?.focus();
+        return;
+      }
 
       await fetchLatestFromDriveBeforeCreate();
       if (!Array.isArray(state.memberAccounts)) state.memberAccounts = [];
@@ -1404,6 +1478,7 @@
           area,
           education: String(loginMemberRegState.education || '').trim(),
           occupation: String(loginMemberRegState.occupation || '').trim(),
+          email: regEmail,
           familyMembers: cleanedFamily
         },
         createdAt: nowTs,
@@ -1514,6 +1589,31 @@
       }
     }
 
+
+    async function checkMemberRequestStatusById() {
+      const inp = document.getElementById('req-status-lookup-input');
+      const resEl = document.getElementById('req-status-lookup-result');
+      const tid = String(inp && inp.value || '').trim().toUpperCase();
+      if (!resEl) return;
+      if (!tid) {
+        resEl.textContent = 'कृपया Tracking ID (उदा. REQ-...) टाका.';
+        return;
+      }
+      resEl.textContent = '⏳ स्टेटस तपासत आहे...';
+      if (typeof pullRequestStatusFromFirebase !== 'function') {
+        resEl.textContent = 'स्टेटस सेवा उपलब्ध नाही.';
+        return;
+      }
+      const info = await pullRequestStatusFromFirebase(tid);
+      if (!info || !info.status) {
+        resEl.textContent = 'हा Tracking ID सापडला नाही किंवा अद्याप सिंक झालेला नाही.';
+        return;
+      }
+      const st = String(info.status).toLowerCase();
+      const label = st === 'approved' ? '✔ मंजूर (Approved)' : st === 'rejected' ? '✕ नाकारला (Rejected)' : '⏳ प्रलंबित (Pending)';
+      resEl.textContent = `Tracking ID ${tid}: ${label}${info.area ? ' • एरिया: ' + info.area : ''}`;
+    }
+
     function resetMemberSmartLogin() {
       loginDetectedMember = null;
       const uInp = document.getElementById('login-karyakarta-name');
@@ -1572,14 +1672,32 @@
       const memResetBtn = document.getElementById('member-reset-pass-btn');
       if (memResetBtn) memResetBtn.classList.toggle('hidden', !isMember);
 
+      const memPrefixEl = document.getElementById('login-mem-prefix');
+      if (memPrefixEl) {
+        memPrefixEl.classList.toggle('hidden', !isMemLogin);
+        memPrefixEl.classList.toggle('flex', isMemLogin);
+      }
+      if (userInp) {
+        if (isMemLogin) {
+          userInp.setAttribute('inputmode', 'numeric');
+          userInp.setAttribute('maxlength', '6');
+        } else if (isMemStart || selectedLoginRole === 'khajindar' || selectedLoginRole === 'admin') {
+          userInp.setAttribute('inputmode', 'numeric');
+          userInp.setAttribute('maxlength', '10');
+        } else {
+          userInp.removeAttribute('inputmode');
+          userInp.removeAttribute('maxlength');
+        }
+      }
+
       if (isMember) {
         if (isMemStart) {
           if (userLabel) userLabel.textContent = 'तुमचा १० अंकी मोबाईल नंबर *';
           if (userInp) userInp.placeholder = '१० अंकी मोबाईल नंबर टाका';
           if (submitBtn) submitBtn.textContent = 'पुढे जा →';
         } else if (isMemLogin) {
-          if (userLabel) userLabel.textContent = 'Membership ID (सदस्यत्व क्रमांक) *';
-          if (userInp) userInp.placeholder = 'उदा. SMM-MEM-0001';
+          if (userLabel) userLabel.textContent = 'Membership ID (फक्त शेवटचे अंक टाका) *';
+          if (userInp) userInp.placeholder = 'उदा. 0001 (SMM-MEM- आधीच आहे)';
           if (pinLabel) pinLabel.textContent = 'Password (नोंदणीकृत १० अंकी मोबाईल नंबर) *';
           if (pinInp) pinInp.placeholder = 'नोंदणीकृत १० अंकी मोबाईल नंबर टाका';
           if (submitBtn) submitBtn.textContent = 'Member Login करा →';
@@ -1604,6 +1722,43 @@
         if (submitBtn) submitBtn.textContent = 'Admin Login करा →';
       }
     }
+
+    function handleLoginUserInput(el) {
+      if (!el) return;
+      if (selectedLoginRole === 'member' && loginAuthMode === 'login') {
+        el.value = el.value.replace(/\D/g, '').slice(0, 6);
+      } else if (selectedLoginRole === 'member' && (loginAuthMode === 'start' || memberPortalChoice === 'new')) {
+        el.value = el.value.replace(/\D/g, '').slice(0, 10);
+        if (memberPortalChoice === 'new' && el.value.length === 10) {
+          checkAndRedirectIfAlreadyRegistered(el.value);
+        }
+      } else if (selectedLoginRole === 'khajindar' || selectedLoginRole === 'admin') {
+        el.value = el.value.replace(/\D/g, '').slice(0, 10);
+      }
+    }
+
+    function toggleHeaderSettingsMenu(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('header-settings-menu');
+      const btn = document.getElementById('header-settings-btn');
+      if (!menu) return;
+      const isOpen = !menu.classList.contains('hidden');
+      menu.classList.toggle('hidden', isOpen);
+      if (btn) btn.setAttribute('aria-expanded', String(!isOpen));
+    }
+
+    function closeHeaderSettingsMenu() {
+      const menu = document.getElementById('header-settings-menu');
+      const btn = document.getElementById('header-settings-btn');
+      if (menu) menu.classList.add('hidden');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest || !e.target.closest('#header-settings-wrap')) {
+        closeHeaderSettingsMenu();
+      }
+    });
 
     function backToRoleGrid() {
       memberTermsAccepted = false;
@@ -1925,7 +2080,8 @@
       const showErr = (m) => { if (errEl) { errEl.textContent = m; errEl.classList.remove('hidden'); } };
       if (errEl) { errEl.textContent = ''; errEl.classList.add('hidden'); }
 
-      const rawId = (document.getElementById('mpr-member-id')?.value || '').trim().toUpperCase();
+      const _mprDigits = String(document.getElementById('mpr-member-id')?.value || '').replace(/\D/g, '');
+      const rawId = _mprDigits ? `SMM-MEM-${_mprDigits.padStart(4, '0')}` : '';
       const mob10 = normMobile10(document.getElementById('mpr-mobile')?.value || '');
       const newPass = (document.getElementById('mpr-new-pass')?.value || '').trim();
       const confirmPass = (document.getElementById('mpr-confirm-pass')?.value || '').trim();
@@ -1981,7 +2137,7 @@
       setLoginAuthMode('login');
       const userInp = document.getElementById('login-karyakarta-name');
       const pinInp = document.getElementById('login-pin-input');
-      if (userInp) userInp.value = acc.membershipId || rawId || mob10;
+      if (userInp) userInp.value = String(acc.membershipId || rawId || '').replace(/^SMM-MEM-/i, '');
       if (pinInp) pinInp.value = newPass;
       showToast('✅ Member Password Reset झाला आहे! आता Login करा.');
     }
@@ -2153,11 +2309,16 @@
             ? (state.memberAccounts.find(m => m.id === loginDetectedMember.id || normMobile10(m.mobile) === normMobile10(loginDetectedMember.mobile)) || loginDetectedMember)
             : null;
           if (!acc && rawMobile) {
+            const onlyDigits = rawMobile.replace(/\D/g, '');
+            const normalizedMid = onlyDigits ? `SMM-MEM-${onlyDigits.padStart(4, '0')}` : '';
             const rawUpper = rawMobile.toUpperCase();
-            acc = state.memberAccounts.find(m =>
-              (m.membershipId && String(m.membershipId).trim().toUpperCase() === rawUpper) ||
-              (mob10 && mob10.length === 10 && normMobile10(m.mobile) === mob10)
-            ) || null;
+            acc = state.memberAccounts.find(m => {
+              const mId = String(m.membershipId || '').trim().toUpperCase();
+              if (mId && (mId === rawUpper || (normalizedMid && mId === normalizedMid))) return true;
+              if (onlyDigits && mId === `SMM-MEM-${onlyDigits}`) return true;
+              if (mob10 && mob10.length === 10 && normMobile10(m.mobile) === mob10) return true;
+              return false;
+            }) || null;
           }
           if (!acc) {
             showLoginErr('हा Membership ID किंवा मोबाईल नंबर सापडला नाही. कृपया योग्य Membership ID (उदा. SMM-MEM-0001) किंवा नोंदणीकृत १० अंकी मोबाईल नंबर टाका.');
@@ -2294,7 +2455,7 @@
       if (typeof isMemberRole === 'function' && isMemberRole() && typeof clearMemberSensitiveCache === 'function') {
         clearMemberSensitiveCache();
       }
-      userSession = { loggedIn: false, role: 'member', name: '' };
+      userSession = { loggedIn: false, role: 'member', name: '', mobile: '', membershipId: '' };
       saveUserSession();
       applyLoginVisibility();
       backToRoleGrid();
@@ -2342,44 +2503,68 @@
 
     function updateRoleHeaderUI() {
       const badge = document.getElementById('role-badge-btn');
+      const settingsWrap = document.getElementById('header-settings-wrap');
+      const adminDiv = document.getElementById('header-admin-divider');
       const impBtn = document.getElementById('header-import-btn');
       const rstBtn = document.getElementById('header-reset-btn');
-      const expBtn = document.querySelector('button[onclick="exportBackup()"]');
-      const prtBtn = document.querySelector('button[onclick="printFullReport()"]');
+      const pinBtn = document.getElementById('header-pin-btn');
+      const expBtn = document.getElementById('header-export-btn');
+      const prtBtn = document.getElementById('header-print-btn');
+      const drvSyncBtn = document.getElementById('header-drive-sync-btn');
+      const drvCfgBtn = document.getElementById('header-drive-cfg-btn');
+      const samBtn = document.getElementById('header-active-sammelan-btn');
+      const isMem = isMemberRole();
+      const isAdm = isAdminRole();
 
       if (badge) {
         if (userSession.role === 'master') {
           badge.textContent = '🛡️ Master / Developer (Control)';
-          badge.className = 'px-2.5 py-1.5 text-xs font-bold text-white bg-slate-900 border border-amber-400 rounded hover:bg-slate-800 transition shadow-xs';
+          badge.className = 'px-2.5 py-1.5 text-[11px] sm:text-xs font-bold text-white bg-slate-900 border border-amber-400 rounded-lg hover:bg-slate-800 transition shadow-xs';
           badge.onclick = () => openMasterControlModal();
+          badge.disabled = false;
         } else if (userSession.role === 'admin') {
-          badge.onclick = () => openRoleModal();
           badge.textContent = 'अध्यक्ष / Admin (बदला)';
-          badge.className = 'px-2.5 py-1.5 text-xs font-semibold text-white bg-navy rounded hover:bg-navy-light transition';
+          badge.className = 'px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold text-white bg-navy rounded-lg hover:bg-navy-light transition';
+          badge.onclick = () => openRoleModal();
+          badge.disabled = false;
         } else if (userSession.role === 'khajindar') {
           badge.textContent = 'खजिनदार टीम (बदला)';
-          badge.className = 'px-2.5 py-1.5 text-xs font-semibold text-emerald-900 bg-emerald-100 border border-emerald-300 rounded hover:bg-emerald-200 transition';
+          badge.className = 'px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold text-emerald-900 bg-emerald-100 border border-emerald-300 rounded-lg hover:bg-emerald-200 transition';
+          badge.onclick = () => openRoleModal();
+          badge.disabled = false;
         } else if (userSession.role === 'karyakarta') {
           const nm = userSession.name ? `कार्यकर्ता: ${userSession.name}` : 'कार्यकर्ता';
           badge.textContent = `${nm} (बदला)`;
-          badge.className = 'px-2.5 py-1.5 text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded hover:bg-amber-100 transition';
+          badge.className = 'px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded-lg hover:bg-amber-100 transition max-w-[190px] truncate';
+          badge.onclick = () => openRoleModal();
+          badge.disabled = false;
         } else {
-          badge.textContent = 'सदस्य / Member (बदला)';
-          badge.className = 'px-2.5 py-1.5 text-xs font-semibold text-navy bg-navy-subtle border border-navy/30 rounded hover:bg-navy hover:text-white transition';
+          badge.textContent = `👤 सदस्य${userSession.membershipId ? ' • ' + userSession.membershipId : ''}`;
+          badge.className = 'px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold text-navy bg-navy-subtle border border-navy/25 rounded-lg cursor-default select-none';
+          badge.onclick = null;
+          badge.disabled = true;
         }
       }
-      const pinBtn = document.getElementById('header-pin-btn');
-      if (pinBtn) pinBtn.classList.toggle('hidden', !isAdminRole());
-      if (impBtn) impBtn.classList.toggle('hidden', !isAdminRole());
-      if (rstBtn) rstBtn.classList.toggle('hidden', !isAdminRole());
-      if (expBtn) expBtn.classList.toggle('hidden', isMemberRole());
-      if (prtBtn) prtBtn.classList.remove('hidden');
-      const mobToolsBtn = document.getElementById('mobile-tools-toggle');
-      if (mobToolsBtn) mobToolsBtn.classList.toggle('hidden', isMemberRole());
-      const drvSyncBtn = document.getElementById('header-drive-sync-btn');
-      const drvCfgBtn = document.getElementById('header-drive-cfg-btn');
-      if (drvSyncBtn) drvSyncBtn.classList.toggle('hidden', isMemberRole());
-      if (drvCfgBtn) drvCfgBtn.classList.toggle('hidden', isMemberRole());
+
+      if (samBtn) {
+        samBtn.classList.toggle('cursor-default', isMem);
+        samBtn.onclick = isMem ? null : () => goToPage(6);
+      }
+
+      if (settingsWrap) settingsWrap.classList.toggle('hidden', isMem);
+      if (isMem) closeHeaderSettingsMenu();
+
+      if (drvSyncBtn) drvSyncBtn.classList.toggle('hidden', isMem);
+      if (drvCfgBtn) drvCfgBtn.classList.toggle('hidden', isMem);
+      if (expBtn) expBtn.classList.toggle('hidden', isMem);
+      if (prtBtn) prtBtn.classList.toggle('hidden', isMem);
+
+      if (adminDiv) adminDiv.classList.toggle('hidden', !isAdm);
+      [pinBtn, impBtn, rstBtn].forEach(el => {
+        if (!el) return;
+        el.classList.toggle('hidden', !isAdm);
+        el.classList.toggle('flex', isAdm);
+      });
       updateDriveSyncButtonUI();
     }
 
@@ -2391,6 +2576,10 @@
     }
 
     function openRoleModal() {
+      if (isMemberRole()) {
+        showToast('सदस्यांना रोल बदलण्याची परवानगी नाही.', 'warning');
+        return;
+      }
       const sel = document.getElementById('role-select-input');
       const nameInp = document.getElementById('role-karyakarta-name');
       const pinInp = document.getElementById('role-pin-input');

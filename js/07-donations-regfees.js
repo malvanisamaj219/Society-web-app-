@@ -66,7 +66,7 @@
               </div>
               <div>
                 <label class="block text-[11px] font-medium text-gray-600 mb-1">मोबाईल क्रमांक</label>
-                <input id="don-mobile" type="tel" placeholder="मोबाईल नं." onkeydown="if(event.key==='Enter') addDonation()" class="w-full px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
+                <input id="don-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="मोबाईल नं." onkeydown="if(event.key==='Enter') addDonation()" class="w-full px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
               </div>
               <div>
                 <label class="block text-[11px] font-medium text-gray-600 mb-1">देणगीचा हेतू (Purpose) *</label>
@@ -413,7 +413,8 @@
       if (!record) return;
 
       document.getElementById('receipt-modal-body').innerHTML = buildDonationReceiptHTML(record);
-      document.getElementById('receipt-print-btn').onclick = () => printDonationReceipt(donationId);
+      const _dPrt = document.getElementById('receipt-print-btn');
+      if (_dPrt) { _dPrt.classList.toggle('hidden', isMemberRole()); _dPrt.onclick = isMemberRole() ? null : () => printDonationReceipt(donationId); }
       document.getElementById('receipt-img-btn').onclick = () => downloadDonationReceiptImage(donationId);
 
       const recWaBtn = document.getElementById('receipt-whatsapp-btn');
@@ -801,7 +802,8 @@
       ensureRegFeeReceiptNo(acc);
 
       document.getElementById('receipt-modal-body').innerHTML = buildRegFeeReceiptHTML(acc);
-      document.getElementById('receipt-print-btn').onclick = () => printRegFeeReceipt(accId);
+      const _rPrt = document.getElementById('receipt-print-btn');
+      if (_rPrt) { _rPrt.classList.toggle('hidden', isMemberRole()); _rPrt.onclick = isMemberRole() ? null : () => printRegFeeReceipt(accId); }
       document.getElementById('receipt-img-btn').onclick = () => downloadRegFeeReceiptImage(accId);
 
       const recWaBtn = document.getElementById('receipt-whatsapp-btn');
@@ -888,7 +890,7 @@
           </div>
           <div>
             <label class="block font-semibold text-gray-700 mb-1">मोबाईल क्रमांक</label>
-            <input id="edon-mobile" type="tel" value="${esc(r.mobile || '')}" class="w-full px-2.5 py-2 border border-gray-300 rounded" />
+            <input id="edon-mobile" type="tel" inputmode="numeric" maxlength="10" value="${esc(r.mobile || '')}" class="w-full px-2.5 py-2 border border-gray-300 rounded" />
           </div>
           <div class="sm:col-span-2">
             <label class="block font-semibold text-gray-700 mb-1">देणगीचा हेतू (Purpose)</label>
@@ -1002,7 +1004,7 @@
                 <option value="इतर">इतर विशेष यश</option>
               </select>
               <input id="s-result" type="text" placeholder="किमान 70% आवश्यक (उदा. 78.5%)" onkeydown="if(event.key==='Enter') addStudent()" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
-              <input id="s-mobile" type="tel" placeholder="संपर्क मोबाईल नंबर" onkeydown="if(event.key==='Enter') addStudent()" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
+              <input id="s-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="संपर्क मोबाईल नंबर" onkeydown="if(event.key==='Enter') addStudent()" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
               <select id="s-marksheet" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded">
                 <option value="नाही">गुणपत्रिका मिळाली: नाही</option>
                 <option value="होय">गुणपत्रिका मिळाली: होय</option>
@@ -1126,7 +1128,7 @@
                 <option value="इतर">इतर (Other)</option>
               </select>
               <input id="cu-dur" type="number" min="1" value="5" placeholder="वेळ (मिनिटे)" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
-              <input id="cu-contact" type="tel" placeholder="संपर्क क्रमांक" onkeydown="if(event.key==='Enter') addCultural()" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
+              <input id="cu-contact" type="tel" inputmode="numeric" maxlength="10" placeholder="संपर्क क्रमांक" onkeydown="if(event.key==='Enter') addCultural()" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
               <button type="button" onclick="addCultural()" class="px-4 py-2 text-xs font-semibold text-white bg-navy rounded hover:bg-navy-light">+ जोडा</button>
             </div>
 
@@ -1511,7 +1513,7 @@
               <input id="sc-gav" type="text" placeholder="मूळ गाव / तालुका"
                 onkeydown="if(event.key==='Enter') addSeniorCitizen()"
                 class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
-              <input id="sc-mobile" type="tel" placeholder="मोबाईल क्रमांक"
+              <input id="sc-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="मोबाईल क्रमांक"
                 onkeydown="if(event.key==='Enter') addSeniorCitizen()"
                 class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
               <select id="sc-honoured" class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded">

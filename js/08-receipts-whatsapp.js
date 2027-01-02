@@ -101,7 +101,8 @@
 
       const parts = getVarganiParts(record);
       document.getElementById('receipt-modal-body').innerHTML = buildReceiptHTML(record);
-      document.getElementById('receipt-print-btn').onclick = () => printSingleReceipt(varganiId);
+      const _recPrtBtn = document.getElementById('receipt-print-btn');
+      if (_recPrtBtn) { _recPrtBtn.classList.toggle('hidden', isMemberRole()); _recPrtBtn.onclick = isMemberRole() ? null : () => printSingleReceipt(varganiId); }
       document.getElementById('receipt-img-btn').onclick = () => downloadReceiptImage(varganiId);
       const recWaBtn = document.getElementById('receipt-whatsapp-btn');
       const recInvBtn = document.getElementById('receipt-invite-whatsapp-btn');
@@ -445,7 +446,8 @@
       document.getElementById('haldi-pass-subtitle').textContent =
         `${record.name} — एकूण ${parts.totalPasses} पास (${parts.extraPasses > 0 ? `१ समाविष्ट + ${parts.extraPasses} अतिरिक्त` : '१ वर्गणीत समाविष्ट'})`;
       document.getElementById('haldi-pass-modal-body').innerHTML = buildHaldiPassesHTML(record, true);
-      document.getElementById('haldi-pass-print-btn').onclick = () => printHaldiPasses(varganiId);
+      const _hpPrtBtn = document.getElementById('haldi-pass-print-btn');
+      if (_hpPrtBtn) { _hpPrtBtn.classList.toggle('hidden', isMemberRole()); _hpPrtBtn.onclick = isMemberRole() ? null : () => printHaldiPasses(varganiId); }
       document.getElementById('haldi-img-btn').onclick = () => downloadHaldiPassImage(varganiId);
       const hWaBtn = document.getElementById('haldi-whatsapp-btn');
       const hInvBtn = document.getElementById('haldi-invite-whatsapp-btn');
@@ -1007,7 +1009,7 @@
           </div>
           <div>
             <label class="block font-semibold text-gray-700 mb-1">मोबाईल क्रमांक</label>
-            <input id="ev-mobile" type="tel" value="${esc(r.mobile || '')}" class="w-full px-2.5 py-2 border border-gray-300 rounded" />
+            <input id="ev-mobile" type="tel" inputmode="numeric" maxlength="10" value="${esc(r.mobile || '')}" class="w-full px-2.5 py-2 border border-gray-300 rounded" />
           </div>
           <div>
             <label class="block font-semibold text-gray-700 mb-1">पावती क्र.</label>
@@ -1228,7 +1230,7 @@
           </div>
           <div>
             <label class="block font-semibold text-gray-700 mb-1">संपर्क क्रमांक</label>
-            <input id="ecu-contact" type="tel" value="${esc(r.contact || '')}" class="w-full px-2.5 py-2 border border-gray-300 rounded" />
+            <input id="ecu-contact" type="tel" inputmode="numeric" maxlength="10" value="${esc(r.contact || '')}" class="w-full px-2.5 py-2 border border-gray-300 rounded" />
           </div>
           <div>
             <label class="block font-semibold text-gray-700 mb-1">ट्रॅक / साहित्य तयार</label>
@@ -1351,7 +1353,7 @@
           </div>
           <div>
             <label class="block font-semibold text-gray-700 mb-1">मोबाईल क्रमांक</label>
-            <input id="esc-mobile" type="tel" value="${esc(r.mobile || '')}" class="w-full px-2.5 py-2 border border-gray-300 rounded" />
+            <input id="esc-mobile" type="tel" inputmode="numeric" maxlength="10" value="${esc(r.mobile || '')}" class="w-full px-2.5 py-2 border border-gray-300 rounded" />
           </div>
           <div>
             <label class="block font-semibold text-gray-700 mb-1">सत्कार स्थिती</label>

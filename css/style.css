@@ -647,3 +647,41 @@
   background: #FFFFFF;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
 }
+
+
+/* ==================== HEADER SETTINGS MENU, LOGOUT ICON & PREFIX INPUTS (v16) ==================== */
+.header-icon-btn {
+  width: 2.5rem;
+  height: 2.5rem;
+  min-width: 2.5rem;
+  min-height: 2.5rem !important;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.header-settings-dropdown {
+  transform-origin: top right;
+  animation: ufxScaleIn 0.14s ease;
+}
+.smm-prefix-wrap input:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+.smm-readonly-card {
+  background: #F7F4F0;
+  border: 1px solid #E2DACD;
+  border-radius: 1rem;
+}
+@media (max-width: 640px) {
+  .header-actions {
+    width: 100%;
+  }
+  .header-settings-dropdown {
+    right: -0.25rem;
+    width: min(15.5rem, calc(100vw - 1.5rem));
+  }
+}
+@media print {
+  .header-actions, .header-settings-dropdown {
+    display: none !important;
+  }
+}
