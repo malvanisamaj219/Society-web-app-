@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smmt-portal-v15-network-first-20270101_5';
+const CACHE_NAME = 'smmt-portal-v16-network-first-20270102_1';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
