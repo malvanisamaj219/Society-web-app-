@@ -660,6 +660,9 @@
         acc.password = normMobile10(acc.mobile) || creds.password;
         ensureApprovedMemberProfileSaved(acc);
         saveState();
+        if (typeof publishRequestStatusToFirebase === 'function') {
+          publishRequestStatusToFirebase(acc.trackingId || acc.id, 'approved', { area: acc.area || '' }).catch(() => {});
+        }
         renderAll();
         openMemberWhatsAppMessage(acc.mobile, buildMemberApprovalWhatsAppMsg(acc));
         showToast(`✔ '${acc.name}' Regular Member म्हणून Approved! ID: ${acc.membershipId} • WhatsApp मेसेज उघडला आहे.`);
@@ -822,6 +825,9 @@
           if (_delAcc1) archiveAndRemoveMemberLinked(_delAcc1, 'Member record deleted');
           else state.memberAccounts = (state.memberAccounts || []).filter(m => m.id !== accId);
           saveState();
+          if (typeof publishRequestStatusToFirebase === 'function') {
+            publishRequestStatusToFirebase(_delAcc1 ? (_delAcc1.trackingId || _delAcc1.id) : accId, 'rejected', { area: _delAcc1 ? _delAcc1.area : '' }).catch(() => {});
+          }
           renderAll();
           showToast('सदस्य अर्ज / खाते काढले गेले');
         }
@@ -1432,21 +1438,30 @@
       if (kind === 'pending') {
         loginDetectedMember = null;
         setLoginAuthMode('pending_status');
+        const trackVal = esc((acc && (acc.trackingId || acc.id)) || '');
         cardEl.innerHTML = `
           <div class="rounded-xl border-2 border-amber-300 bg-amber-50 p-4 space-y-2.5 text-xs">
             <div class="text-sm font-bold text-amber-900">
               ${justSubmitted ? '✔ तुमचा नोंदणी फॉर्म सेव्ह झाला आहे!' : '⏳ तुमचा अर्ज Approval साठी प्रलंबित आहे'}
             </div>
+            ${trackVal ? `<div class="p-2 rounded-lg bg-white border border-amber-200 font-mono text-navy">Tracking ID: <strong>${trackVal}</strong></div>` : ''}
             <p class="text-amber-900/90 leading-relaxed">
               तुमचा नोंदणी अर्ज संबंधित विभागाच्या कार्यकर्त्याकडे Approval साठी प्रलंबित आहे.
               सुरक्षेच्या कारणास्तव वैयक्तिक माहिती येथे दाखवली जात नाही. मंजुरीनंतर तुम्हाला WhatsApp वर पुढील माहिती व Membership ID मिळेल.
             </p>
-            <div class="pt-1">
+            <div class="flex flex-wrap gap-2 pt-1">
+              <input id="req-status-lookup-input" type="text" value="${trackVal}" placeholder="Tracking ID (REQ-...)"
+                class="px-2.5 py-1.5 text-xs bg-white border border-amber-300 rounded-lg font-mono flex-1 min-w-[160px]" />
+              <button type="button" onclick="checkMemberRequestStatusById()"
+                class="px-3 py-1.5 text-xs font-bold text-white bg-navy rounded-lg hover:bg-navy-light transition">
+                🔍 Status तपासा
+              </button>
               <button type="button" onclick="resetMemberSmartLogin()"
-                class="px-3.5 py-2 text-xs font-semibold text-navy bg-white border border-navy/30 rounded-lg hover:bg-navy-subtle transition">
+                class="px-3 py-1.5 text-xs font-semibold text-navy bg-white border border-navy/30 rounded-lg hover:bg-navy-subtle transition">
                 ← दुसरा नंबर तपासा
               </button>
             </div>
+            <div id="req-status-lookup-result" class="text-xs font-semibold text-amber-900"></div>
           </div>
         `;
         cardEl.classList.remove('hidden');

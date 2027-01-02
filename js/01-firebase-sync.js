@@ -179,6 +179,7 @@ const OFFICIAL_LOGO_URL = 'assets/logo.png';
         if (!res.ok) {
           return { ok: false, error: `HTTP ${res.status}` };
         }
+        try { await publishRequestStatusToFirebase(trackingId, 'pending', { area: payload.area || '' }); } catch (e) {}
         return { ok: true, id: reqId, trackingId };
       } catch (err) {
         return { ok: false, error: (err && err.message) || 'Network error' };
@@ -203,6 +204,77 @@ const OFFICIAL_LOGO_URL = 'assets/logo.png';
       }
     }
 
+
+
+    async function forceRefreshFirebaseIdToken() {
+      let sess = getFirebaseAuthSession();
+      if (sess.refreshToken && sess.apiKey) {
+        try {
+          const resp = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(sess.apiKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(sess.refreshToken)}`
+          });
+          const data = await resp.json();
+          if (resp.ok && data && data.id_token) {
+            const expSec = Number(data.expires_in || 3600);
+            sess = {
+              ...sess,
+              idToken: data.id_token,
+              refreshToken: data.refresh_token || sess.refreshToken,
+              expiresAt: Date.now() + Math.max(60, expSec - 120) * 1000
+            };
+            setFirebaseAuthSession(sess);
+            return sess.idToken;
+          }
+        } catch (e) {}
+      }
+      return '';
+    }
+
+    async function publishRequestStatusToFirebase(trackingId, status, extra = {}) {
+      const cfg = getDriveSyncConfig();
+      const baseUrl = normalizeFirebaseBaseUrl(cfg.url || DEFAULT_FIREBASE_DB_URL);
+      const cleanId = String(trackingId || '').trim().toUpperCase();
+      if (!baseUrl || !isFirebaseRealtimeUrl(baseUrl) || !cleanId) return { ok: false };
+      const payload = {
+        trackingId: cleanId,
+        status: String(status || 'pending'),
+        area: String(extra.area || ''),
+        updatedAtIso: new Date().toISOString()
+      };
+      try {
+        const idToken = await getValidFirebaseIdToken();
+        const tokenParam = idToken ? `?auth=${encodeURIComponent(idToken)}` : '';
+        const endpoint = `${baseUrl}/smm_sammelan_2027/requestStatus/${encodeURIComponent(cleanId)}.json${tokenParam}`;
+        const res = await fetch(endpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        return { ok: res.ok };
+      } catch (e) {
+        return { ok: false };
+      }
+    }
+
+    async function pullRequestStatusFromFirebase(trackingId) {
+      const cfg = getDriveSyncConfig();
+      const baseUrl = normalizeFirebaseBaseUrl(cfg.url || DEFAULT_FIREBASE_DB_URL);
+      const cleanId = String(trackingId || '').trim().toUpperCase();
+      if (!baseUrl || !isFirebaseRealtimeUrl(baseUrl) || !cleanId) return null;
+      try {
+        const idToken = await getValidFirebaseIdToken();
+        const tokenParam = idToken ? `?auth=${encodeURIComponent(idToken)}` : '';
+        const endpoint = `${baseUrl}/smm_sammelan_2027/requestStatus/${encodeURIComponent(cleanId)}.json${tokenParam}`;
+        const res = await fetch(endpoint, { cache: 'no-store' });
+        if (!res.ok) return null;
+        const data = await res.json();
+        return (data && typeof data === 'object') ? data : null;
+      } catch (e) {
+        return null;
+      }
+    }
 
     async function pullMyMemberRequestFromFirebase(reqId) {
       const cfg = getDriveSyncConfig();
@@ -1076,11 +1148,23 @@ const OFFICIAL_LOGO_URL = 'assets/logo.png';
         _lastSender: userSession.name || userSession.role || 'User'
       };
 
-      const putRes = await fetch(putEndpoint, {
+      let putRes = await fetch(putEndpoint, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json;charset=utf-8' },
         body: JSON.stringify(payload)
       });
+
+      if (putRes.status === 401) {
+        const freshToken = await forceRefreshFirebaseIdToken();
+        if (freshToken) {
+          const retryPutEndpoint = `${baseUrl}/smm_sammelan_2027/state.json?auth=${encodeURIComponent(freshToken)}`;
+          putRes = await fetch(retryPutEndpoint, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+        }
+      }
 
       if (!putRes.ok) {
         const reason = (putRes.status === 401 || putRes.status === 403)
