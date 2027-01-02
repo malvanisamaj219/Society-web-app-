@@ -1098,6 +1098,53 @@ const OFFICIAL_LOGO_URL = 'assets/logo.png';
       });
     }
 
+
+    async function fetchFirebaseUserRole(baseUrl, idToken) {
+      const sess = getFirebaseAuthSession();
+      if (!idToken) return '';
+      // Decode UID from JWT payload without external libs
+      let uid = '';
+      try {
+        const parts = idToken.split('.');
+        if (parts.length === 3) {
+          const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+          const padded = b64 + '='.repeat((4 - b64.length % 4) % 4);
+          const payload = JSON.parse(atob(padded));
+          uid = String(payload.user_id || payload.sub || '').trim();
+        }
+      } catch (e) {}
+      if (!uid) return '';
+      try {
+        const res = await fetch(`${baseUrl}/users/${encodeURIComponent(uid)}/role.json?auth=${encodeURIComponent(idToken)}`, { cache: 'no-store' });
+        if (!res.ok) return '';
+        const roleVal = await res.json();
+        return typeof roleVal === 'string' ? roleVal.trim().toLowerCase() : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    async function patchFirebaseStateSubpath(baseUrl, subpath, dataObj, idToken) {
+      let endpoint = `${baseUrl}/smm_sammelan_2027/state/${subpath}.json?auth=${encodeURIComponent(idToken)}`;
+      let res = await fetch(endpoint, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json;charset=utf-8' },
+        body: JSON.stringify(dataObj)
+      });
+      if (res.status === 401) {
+        const fresh = await forceRefreshFirebaseIdToken();
+        if (fresh) {
+          endpoint = `${baseUrl}/smm_sammelan_2027/state/${subpath}.json?auth=${encodeURIComponent(fresh)}`;
+          res = await fetch(endpoint, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json;charset=utf-8' },
+            body: JSON.stringify(dataObj)
+          });
+        }
+      }
+      return res;
+    }
+
     async function syncWithFirebaseRealtime(cfg, isSilent) {
       const baseUrl = normalizeFirebaseBaseUrl(cfg.url);
       const idToken = await getValidFirebaseIdToken();
@@ -1140,43 +1187,64 @@ const OFFICIAL_LOGO_URL = 'assets/logo.png';
         }
       }
 
-      // Step 2: Sync nested arrays into sammelans[] and push merged state to Firebase
+      // Step 2: Role-scoped write (Option 1) — Admin does full PUT, Khajindar/Karyakarta write only allowed sub-paths
       ensureMultiSammelanState(state);
-      const payload = {
-        ...state,
-        _lastSyncedAt: new Date().toISOString(),
-        _lastSender: userSession.name || userSession.role || 'User'
-      };
+      const fbRole = await fetchFirebaseUserRole(baseUrl, idToken);
+      const appRole = String((userSession && userSession.role) || '').toLowerCase();
+      const effectiveRole = fbRole || appRole;
 
-      let putRes = await fetch(putEndpoint, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-
-      if (putRes.status === 401) {
-        const freshToken = await forceRefreshFirebaseIdToken();
-        if (freshToken) {
-          const retryPutEndpoint = `${baseUrl}/smm_sammelan_2027/state.json?auth=${encodeURIComponent(freshToken)}`;
-          putRes = await fetch(retryPutEndpoint, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json;charset=utf-8' },
-            body: JSON.stringify(payload)
-          });
+      if (effectiveRole === 'admin' || effectiveRole === 'master') {
+        const payload = {
+          ...state,
+          _lastSyncedAt: new Date().toISOString(),
+          _lastSender: userSession.name || userSession.role || 'User'
+        };
+        let putRes = await fetch(putEndpoint, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (putRes.status === 401) {
+          const freshToken = await forceRefreshFirebaseIdToken();
+          if (freshToken) {
+            const retryPutEndpoint = `${baseUrl}/smm_sammelan_2027/state.json?auth=${encodeURIComponent(freshToken)}`;
+            putRes = await fetch(retryPutEndpoint, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json;charset=utf-8' },
+              body: JSON.stringify(payload)
+            });
+          }
         }
+        if (!putRes.ok) {
+          const reason = (putRes.status === 401 || putRes.status === 403)
+            ? `Firebase Write Permission Denied (HTTP ${putRes.status})`
+            : `Firebase HTTP ${putRes.status}`;
+          throw new Error(reason);
+        }
+        const savedRemote = await putRes.json();
+        if (savedRemote && typeof savedRemote === 'object') {
+          applyMergedDriveState(savedRemote);
+        }
+      } else if (effectiveRole === 'khajindar' || effectiveRole === 'karyakarta') {
+        const allowedPaths = effectiveRole === 'khajindar'
+          ? ['registrations', 'memberAccounts', 'memberProfiles', 'budget', 'karyakartaDeposits']
+          : ['registrations', 'memberAccounts', 'memberProfiles'];
+
+        for (const p of allowedPaths) {
+          if (typeof state[p] === 'undefined') continue;
+          const subRes = await patchFirebaseStateSubpath(baseUrl, p, state[p], idToken);
+          if (!subRes.ok) {
+            const reason = (subRes.status === 401 || subRes.status === 403)
+              ? `Firebase Write Permission Denied on ${p} (HTTP ${subRes.status})`
+              : `Firebase HTTP ${subRes.status} on ${p}`;
+            throw new Error(reason);
+          }
+        }
+      } else {
+        throw new Error('Firebase Role mapped नाही (users/<uid>/role तपासा)');
       }
 
-      if (!putRes.ok) {
-        const reason = (putRes.status === 401 || putRes.status === 403)
-          ? `Firebase Write Permission Denied (HTTP ${putRes.status})`
-          : `Firebase HTTP ${putRes.status}`;
-        throw new Error(reason);
-      }
-
-      const savedRemote = await putRes.json();
-      if (savedRemote && typeof savedRemote === 'object') {
-        applyMergedDriveState(savedRemote);
-      }
+      try { await publishPublicMemberDirectoryToFirebase(); } catch (e) {}
 
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
 
