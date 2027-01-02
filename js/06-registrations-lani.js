@@ -55,7 +55,7 @@
                 <p class="text-xs text-gray-500 mt-0.5">वर्गणी, देणगी, नवीन सदस्य नोंदणी फी व पावती, विद्यार्थी, सांस्कृतिक कार्यक्रम व स्वीट बॅनर</p>
               </div>
             </div>
-            <button type="button" onclick="openPrintOptionsModal(state.regSubTab || 'vargani')" class="px-3.5 py-2 text-xs font-semibold text-white bg-navy rounded-full hover:bg-navy-light shadow-xs transition">🖨️ डेटा प्रिंट करा</button>
+            ${isMemberRole() ? '' : `<button type="button" onclick="openPrintOptionsModal(state.regSubTab || 'vargani')" class="px-3.5 py-2 text-xs font-semibold text-white bg-navy rounded-full hover:bg-navy-light shadow-xs transition">🖨️ डेटा प्रिंट करा</button>`}
           </div>
 
           ${regSubCardOpen ? `
@@ -334,7 +334,7 @@
               </div>
               <div>
                 <label class="block text-xs font-medium text-gray-700 mb-1">मोबाईल क्रमांक (WhatsApp)</label>
-                <input id="v-mobile" type="tel" placeholder="१० अंकी नंबर" onkeydown="if(event.key==='Enter') addVargani()" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+                <input id="v-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="१० अंकी नंबर" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" onkeydown="if(event.key==='Enter') addVargani()" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
               </div>
               <div>
                 <label class="block text-xs font-medium text-gray-700 mb-1">कुटुंबातील व्यक्ती</label>
@@ -1023,6 +1023,24 @@
       }
     }
 
+    let page5SubCardOpen = false;
+    let page5ActiveSubTab = 'scanner';
+
+    function openPage5SubCard(tabId) {
+      stopLaniCamera();
+      page5ActiveSubTab = tabId || 'scanner';
+      page5SubCardOpen = true;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closePage5SubCard() {
+      stopLaniCamera();
+      page5SubCardOpen = false;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function renderPage7LaniScannerModule() {
       if (isMemberRole()) {
         return `
@@ -1031,9 +1049,6 @@
             <p class="text-xs sm:text-sm text-gray-700">
               हा विभाग फक्त <strong>कार्यकर्ता (Karyakarta)</strong>, <strong>खजिनदार (Khajindar)</strong> व <strong>अध्यक्ष (Adhyaksha / Admin)</strong> यांच्यासाठी आहे.
             </p>
-            <button type="button" onclick="openRoleModal()" class="px-4 py-2 text-xs font-semibold text-white bg-navy rounded hover:bg-navy-light">
-              कार्यकर्ता / खजिनदार / अध्यक्ष लॉगिन निवडा
-            </button>
           </div>
         `;
       }
@@ -1043,32 +1058,60 @@
         : isKhajindarOrAdmin()
           ? 'खजिनदार (Khajindar)'
           : `कार्यकर्ता (${userSession.name || 'Karyakarta'})`;
+      const laniStats = getLaniStats();
 
-      return `
-        <div class="space-y-5">
-          <div class="mod-page-header">
-            <div class="flex items-center gap-3">
-              <span class="mod-icon-badge">📷</span>
-              <div>
-                <h2 class="text-lg sm:text-xl font-bold text-navy">५. हळदीकुंकू व लाणी पास QR स्कॅनर</h2>
-                <p class="text-xs text-gray-500 mt-0.5">
-                  वन-टाईम QR तपासणी मॉड्यूल • प्रवेश: <strong>${esc(roleLabel)}</strong>
-                </p>
+      const cards = [
+        { id: 'scanner', label: 'QR स्कॅनर व तपासणी', sub: 'कॅमेरा / पास कोड स्कॅन', bg: 'bg-teal-100', icon: '📷' },
+        { id: 'list', label: `पास वितरण यादी (${laniStats.total})`, sub: `मिळाली: ${laniStats.claimed} • बाकी: ${laniStats.pending}`, bg: 'bg-amber-100', icon: '🎟️' }
+      ];
+
+      if (!page5SubCardOpen) {
+        return `
+          <div class="space-y-5 ufx-animate-page">
+            <div class="mod-page-header">
+              <div class="flex items-center gap-3">
+                <span class="mod-icon-badge">📷</span>
+                <div>
+                  <h2 class="text-lg sm:text-xl font-bold text-navy">५. हळदीकुंकू व लाणी पास QR स्कॅनर</h2>
+                  <p class="text-xs text-gray-500 mt-0.5">वन-टाईम QR तपासणी मॉड्यूल • प्रवेश: <strong>${esc(roleLabel)}</strong></p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="openPrintOptionsModal('laniPasses')" class="px-3.5 py-1.5 text-xs font-semibold text-navy bg-white border border-navy/30 rounded-full hover:bg-navy hover:text-white transition">🖨️ लाणी यादी प्रिंट</button>
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                  एकूण पास: ${laniStats.total}
+                </span>
               </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="openPrintOptionsModal('laniPasses')" class="px-3.5 py-1.5 text-xs font-semibold text-navy bg-white border border-navy/30 rounded-full hover:bg-navy hover:text-white transition">🖨️ लाणी यादी प्रिंट</button>
-              <span class="px-3.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                ✔ कार्यकर्ता • खजिनदार • अध्यक्ष
-              </span>
+            <div class="smm-tile-grid">
+              ${cards.map(c => `
+                <button type="button" onclick="openPage5SubCard('${c.id}')" class="smm-tile-card">
+                  <div class="smm-tile-circle ${c.bg} text-3xl">${c.icon}</div>
+                  <div class="smm-tile-title">${esc(c.label)}</div>
+                  <div class="text-[11px] text-gray-500 mt-1">${esc(c.sub)}</div>
+                </button>
+              `).join('')}
             </div>
           </div>
-          ${renderSubTabLaniScanner()}
+        `;
+      }
+
+      const activeCard = cards.find(c => c.id === page5ActiveSubTab) || cards[0];
+      return `
+        <div class="space-y-4 ufx-animate-page">
+          <div class="smm-view-topbar">
+            <button type="button" onclick="closePage5SubCard()"
+              class="px-4 py-2 text-xs sm:text-sm font-bold text-white bg-navy hover:bg-navy-light rounded-xl shadow-xs transition">
+              ← लाणी विभाग (Back)
+            </button>
+            <span class="text-xs sm:text-sm font-bold text-navy truncate">${esc(activeCard.label)}</span>
+          </div>
+          ${renderSubTabLaniScanner(activeCard.id)}
         </div>
       `;
     }
 
-    function renderSubTabLaniScanner() {
+    function renderSubTabLaniScanner(viewMode = 'all') {
       const stats = getLaniStats();
 
       // Build flat list of all Paid passes
@@ -1177,6 +1220,7 @@
 
           ${resultHtml}
 
+          ${viewMode !== 'list' ? `
           <!-- Scanner Workspace -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <!-- Camera QR Scanner (Mobile Photo Capture + Live Camera) -->
@@ -1244,6 +1288,8 @@
             </div>
           </div>
 
+          ` : ''}
+          ${viewMode !== 'scanner' ? `
           <!-- Passes Tracking List -->
           <div class="space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1301,6 +1347,7 @@
               </table>
             </div>
           </div>
+          ` : ''}
         </div>
       `;
     }

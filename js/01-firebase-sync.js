@@ -363,8 +363,60 @@ const OFFICIAL_LOGO_URL = 'assets/logo.png';
         state.orgLeadership = { ...(state.orgLeadership || {}), ...pubData.orgLeadership };
       }
       if (Array.isArray(pubData.memberProfiles)) {
-        state.memberProfiles = pubData.memberProfiles;
+        const localProfiles = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
+        const localByKey = new Map();
+        localProfiles.forEach(lp => {
+          if (!lp) return;
+          if (lp.id) localByKey.set('id:' + String(lp.id), lp);
+          if (lp.membershipId) localByKey.set('mid:' + String(lp.membershipId).trim().toUpperCase(), lp);
+        });
+        const merged = pubData.memberProfiles.map(pp => {
+          if (!pp || typeof pp !== 'object') return pp;
+          const byId = pp.id ? localByKey.get('id:' + String(pp.id)) : null;
+          const byMid = pp.membershipId ? localByKey.get('mid:' + String(pp.membershipId).trim().toUpperCase()) : null;
+          const existing = byId || byMid;
+          if (existing) {
+            return {
+              ...pp,
+              ...existing,
+              membershipId: existing.membershipId || pp.membershipId || '',
+              fullName: existing.fullName || pp.fullName || '',
+              area: existing.area || pp.area || '',
+              taluka: existing.taluka || pp.taluka || '',
+              gav: existing.gav || pp.gav || '',
+              occupation: existing.occupation || pp.occupation || '',
+              familyMembers: Array.isArray(existing.familyMembers) ? existing.familyMembers : []
+            };
+          }
+          return pp;
+        });
+        const seenIds = new Set(merged.map(x => x && x.id).filter(Boolean));
+        const seenMids = new Set(merged.map(x => x && x.membershipId && String(x.membershipId).trim().toUpperCase()).filter(Boolean));
+        localProfiles.forEach(lp => {
+          if (!lp) return;
+          const mid = lp.membershipId ? String(lp.membershipId).trim().toUpperCase() : '';
+          if ((lp.id && seenIds.has(lp.id)) || (mid && seenMids.has(mid))) return;
+          merged.push(lp);
+        });
+        state.memberProfiles = merged;
       }
+    }
+
+    async function submitMemberFamilyUpdateRequest(profileObj) {
+      if (!profileObj || typeof profileObj !== 'object') return { ok: false };
+      const reqId = `FAMUPD-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+      const payload = {
+        id: reqId,
+        requestType: 'family_update',
+        membershipId: String(profileObj.membershipId || '').trim().toUpperCase(),
+        name: String(profileObj.fullName || 'Member').trim(),
+        mobile: String(profileObj.mobile || (userSession && userSession.mobile) || '').replace(/\D/g, '').slice(-10),
+        area: String(profileObj.area || '').trim(),
+        familyMembers: Array.isArray(profileObj.familyMembers) ? profileObj.familyMembers : [],
+        status: 'pending',
+        submittedAtIso: new Date().toISOString()
+      };
+      return await submitMemberRequestToFirebase(payload);
     }
 
 
@@ -486,6 +538,12 @@ const OFFICIAL_LOGO_URL = 'assets/logo.png';
       const pass = document.getElementById('fb-auth-pass').value || '';
       const errEl = document.getElementById('drive-sync-error');
       errEl.classList.add('hidden');
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        errEl.textContent = 'कृपया वैध ईमेल पत्ता (@ सह) टाका.';
+        errEl.classList.remove('hidden');
+        showToast('कृपया वैध ईमेल पत्ता (@ सह) टाका.', 'error');
+        return;
+      }
       try {
         showToast('🔐 Firebase Auth साइन-इन सुरू आहे...');
         await signInFirebaseEmailPassword(apiKey, email, pass);

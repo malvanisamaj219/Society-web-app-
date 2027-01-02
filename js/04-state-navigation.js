@@ -668,15 +668,25 @@
       return getDefaultState();
     }
 
-    function saveState(showIndicator = true) {
+    function saveState(showIndicator = true, customToastMsg = '') {
       updateSidebarProgress();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         if (showIndicator) {
           const el = document.getElementById('autosave-indicator');
+          const timeTag = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
           if (el) {
-            el.textContent = 'सेव्ह झाले (Saved)';
-            el.classList.remove('opacity-50');
+            el.textContent = `✔ सेव्ह (${timeTag})`;
+            el.classList.remove('opacity-50', 'text-amber-700', 'bg-amber-50', 'border-amber-200');
+            el.classList.add('text-emerald-700', 'bg-emerald-50', 'border-emerald-200');
+          }
+          const now = Date.now();
+          if (customToastMsg) {
+            window._lastSaveToastTs = now;
+            showToast(customToastMsg, 'success');
+          } else if (now - (window._lastSaveToastTs || 0) > 1800) {
+            window._lastSaveToastTs = now;
+            showToast('✔ बदल सेव्ह झाले (Changes saved)', 'success');
           }
           scheduleAutoDriveSync();
         }
@@ -684,11 +694,11 @@
         console.error('Failed to save state:', err);
         const el = document.getElementById('autosave-indicator');
         if (el) {
-          el.textContent = 'तात्पुरते सेव्ह (Session Only)';
+          el.textContent = '⚠ Session Only';
         }
         if (!storageWarningShown) {
           storageWarningShown = true;
-          showToast('ब्राउझर स्टोरेज बंद आहे — कृपया बॅकअप डाउनलोड करून ठेवा', true);
+          showToast('ब्राउझर स्टोरेज बंद आहे — कृपया बॅकअप डाउनलोड करून ठेवा', 'error');
         }
       }
     }
@@ -751,16 +761,54 @@
       return 'bg-slate-100 text-slate-700 border-slate-200';
     }
 
-    function showToast(msg, isError = false) {
+    function showToast(msg, typeOrIsError = false) {
       const box = document.getElementById('toast-box');
       const content = document.getElementById('toast-content');
-      content.textContent = msg;
-      content.className = isError
-        ? 'px-4 py-2.5 rounded border text-xs font-medium shadow-md bg-red-700 text-white border-red-800'
-        : 'px-4 py-2.5 rounded border text-xs font-medium shadow-md bg-navy text-white border-navy-dark';
+      if (!box || !content) return;
+      let kind = 'info';
+      if (typeOrIsError === true || typeOrIsError === 'error') kind = 'error';
+      else if (typeOrIsError === 'warning') kind = 'warning';
+      else if (typeOrIsError === 'success' || String(msg || '').includes('✔') || String(msg || '').includes('✅') || /सेव्ह|अपडेट|मंजूर|यशस्वी|Saved|saved/i.test(String(msg || ''))) kind = 'success';
+
+      const styleMap = {
+        success: 'px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold shadow-2xl bg-emerald-700 text-white border-emerald-800 flex items-center justify-between gap-3',
+        error:   'px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold shadow-2xl bg-red-700 text-white border-red-800 flex items-center justify-between gap-3',
+        warning: 'px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold shadow-2xl bg-amber-600 text-white border-amber-700 flex items-center justify-between gap-3',
+        info:    'px-4 py-3 rounded-xl border text-xs sm:text-sm font-semibold shadow-2xl bg-navy text-white border-navy-dark flex items-center justify-between gap-3'
+      };
+      content.className = styleMap[kind] || styleMap.info;
+      const textEl = document.getElementById('toast-text');
+      if (textEl) {
+        textEl.textContent = msg;
+      } else {
+        content.textContent = msg;
+      }
       box.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), kind === 'error' ? 4200 : 3200);
+    }
+
+    // Global input guardrails: mobile = digits only (max 10), email = valid @ domain
+    if (!window._smmGuardrailsBound) {
+      window._smmGuardrailsBound = true;
+      document.addEventListener('input', (e) => {
+        const el = e.target;
+        if (!el || el.tagName !== 'INPUT') return;
+        const type = String(el.getAttribute('type') || '').toLowerCase();
+        if (type === 'tel') {
+          el.setAttribute('inputmode', 'numeric');
+          el.setAttribute('maxlength', '10');
+          const cleaned = String(el.value || '').replace(/\D/g, '').slice(0, 10);
+          if (el.value !== cleaned) el.value = cleaned;
+          const isBadLen = cleaned.length > 0 && cleaned.length < 10;
+          el.classList.toggle('border-amber-500', isBadLen);
+        } else if (type === 'email') {
+          const v = String(el.value || '').trim();
+          const ok = !v || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+          el.classList.toggle('border-red-500', !ok);
+          el.title = ok ? '' : 'कृपया वैध ईमेल (@ सह) टाका';
+        }
+      }, true);
     }
 
     function requireInput(id, label) {
@@ -1106,43 +1154,7 @@
     }
 
     function wrapStaffCardView(pageId, innerHtml) {
-      const metaMap = {
-        1: { title: '✅ सदस्य Approval व यादी', sub: 'Member Approval & Directory' },
-        8: { title: '💳 पेमेंट कन्फर्मेशन', sub: 'Payment Confirmation' },
-        5: { title: '📷 लाणी QR स्कॅनर', sub: 'Lani QR Verification' }
-      };
-      const meta = metaMap[pageId] || { title: 'विभाग', sub: '' };
-      return `
-        <div class="space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2.5 px-4 py-3 rounded-2xl bg-white border border-stone-200 shadow-xs">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <button type="button" onclick="backFromStaffCardToHub()"
-                class="px-3.5 py-1.5 text-xs font-bold text-navy bg-amber-100 hover:bg-amber-200 border border-amber-300 rounded-xl transition shrink-0">
-                ← सर्व कार्ड्सवर परत जा
-              </button>
-              <div class="min-w-0">
-                <div class="text-sm font-bold text-navy truncate">${esc(meta.title)}</div>
-                <div class="text-[11px] text-gray-500 truncate">${esc(meta.sub)}</div>
-              </div>
-            </div>
-            <div class="flex items-center gap-1.5 text-xs">
-              <button type="button" onclick="openStaffPortalCard('approval')"
-                class="px-2.5 py-1 rounded-lg font-semibold border ${pageId === 1 ? 'bg-navy text-white border-navy' : 'bg-stone-50 text-gray-700 border-stone-200 hover:bg-stone-100'}">
-                Approval
-              </button>
-              <button type="button" onclick="openStaffPortalCard('payments')"
-                class="px-2.5 py-1 rounded-lg font-semibold border ${pageId === 8 ? 'bg-navy text-white border-navy' : 'bg-stone-50 text-gray-700 border-stone-200 hover:bg-stone-100'}">
-                Payments
-              </button>
-              <button type="button" onclick="openStaffPortalCard('lani')"
-                class="px-2.5 py-1 rounded-lg font-semibold border ${pageId === 5 ? 'bg-navy text-white border-navy' : 'bg-stone-50 text-gray-700 border-stone-200 hover:bg-stone-100'}">
-                QR Scanner
-              </button>
-            </div>
-          </div>
-          <div>${innerHtml}</div>
-        </div>
-      `;
+      return `<div class="space-y-4">${innerHtml}</div>`;
     }
 
     function renderAll() {
@@ -1156,7 +1168,10 @@
 
       if (isMemberRole()) {
         const myMob = normMobile10(userSession.mobile);
-        const myAcc = myMob ? (state.memberAccounts || []).find(m => normMobile10(m.mobile) === myMob) : null;
+        const myMid = String(userSession.membershipId || '').trim().toUpperCase();
+        const myAcc = (state.memberAccounts || []).find(m =>
+          m && ((myMid && String(m.membershipId || '').trim().toUpperCase() === myMid) || (myMob && normMobile10(m.mobile) === myMob))
+        ) || null;
         if (myAcc && myAcc.status !== 'approved' && myAcc.status !== 'payment_pending' && myAcc.status !== 'payment_submitted') {
           userSession = { loggedIn: false, role: 'member', name: '', mobile: '' };
           saveUserSession();

@@ -45,6 +45,22 @@
       };
     }
 
+    let page4SubCardOpen = false;
+    let page4ActiveSubTab = 'overview';
+
+    function openPage4SubCard(tabId) {
+      page4ActiveSubTab = tabId || 'overview';
+      page4SubCardOpen = true;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closePage4SubCard() {
+      page4SubCardOpen = false;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function renderPage5Budget() {
       if (!isKhajindarOrAdmin()) {
         return `
@@ -134,28 +150,46 @@
         `;
       }).join('');
 
-      return `
-        <div class="space-y-6">
-          <!-- HEADER -->
-          <div class="mod-page-header">
-            <div class="flex items-center gap-3">
-              <span class="mod-icon-badge">💰</span>
-              <div>
-                <h2 class="text-lg sm:text-xl font-bold text-navy">४. अंदाजपत्रक व संपूर्ण आर्थिक हिशेब (Khajanchi Hub)</h2>
-                <p class="text-xs text-gray-500 mt-0.5">उत्पन्न, खर्च, UPI/Cash हिशेब, कार्यकर्ता संकलन व सानुकूल प्रिंट पर्याय एकाच ठिकाणी.</p>
+      const cards = [
+        { id: 'overview', label: 'आर्थिक आढावा व प्रिंट', sub: `शिल्लक: ${formatINR(m.netBalance)}`, bg: 'bg-emerald-100', icon: '📊' },
+        { id: 'reconcile', label: 'UPI/Cash व कार्यकर्ता', sub: `जमा: ${formatINR(mb.depTotal)}`, bg: 'bg-indigo-100', icon: '💳' },
+        { id: 'income', label: 'उत्पन्न स्रोतनिहाय', sub: `एकूण निधी: ${formatINR(m.totalIncome)}`, bg: 'bg-amber-100', icon: '💰' },
+        { id: 'expenses', label: 'खर्च व व्हाउचर', sub: `प्रत्यक्ष खर्च: ${formatINR(m.totalActual)}`, bg: 'bg-rose-100', icon: '🧾' }
+      ];
+
+      if (!page4SubCardOpen) {
+        return `
+          <div class="space-y-5 ufx-animate-page">
+            <div class="mod-page-header">
+              <div class="flex items-center gap-3">
+                <span class="mod-icon-badge">💰</span>
+                <div>
+                  <h2 class="text-lg sm:text-xl font-bold text-navy">४. अंदाजपत्रक व संपूर्ण आर्थिक हिशेब</h2>
+                  <p class="text-xs text-gray-500 mt-0.5">कोणताही आर्थिक विभाग उघडण्यासाठी खालील कार्डवर क्लिक करा</p>
+                </div>
               </div>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="exportBackup()" class="px-3 py-1.5 text-xs font-semibold text-gray-700 bg-white border border-gray-300 rounded-full hover:bg-gray-100 transition">
-                ⬇ बॅकअप (JSON)
-              </button>
               <button type="button" onclick="openPrintOptionsModal('budget')" class="px-4 py-2 text-xs font-bold text-white bg-navy rounded-full hover:bg-navy-light shadow-xs transition">
-                🖨️ सानुकूल प्रिंट पर्याय (Custom Print)
+                🖨️ सानुकूल प्रिंट पर्याय
               </button>
+            </div>
+            <div class="smm-tile-grid">
+              ${cards.map(c => `
+                <button type="button" onclick="openPage4SubCard('${c.id}')" class="smm-tile-card">
+                  <div class="smm-tile-circle ${c.bg} text-3xl">${c.icon}</div>
+                  <div class="smm-tile-title">${esc(c.label)}</div>
+                  <div class="text-[11px] text-gray-500 mt-1">${esc(c.sub)}</div>
+                </button>
+              `).join('')}
             </div>
           </div>
+        `;
+      }
 
-          <!-- KHAJANCHI DIRECT PRINT TOOLBAR (PRINT IN ANY FORMAT NEEDED) -->
+      const activeCard = cards.find(c => c.id === page4ActiveSubTab) || cards[0];
+      let innerHtml = '';
+      if (activeCard.id === 'overview') {
+        innerHtml = `<div class="space-y-5">
+<!-- KHAJANCHI DIRECT PRINT TOOLBAR (PRINT IN ANY FORMAT NEEDED) -->
           <section class="p-4 rounded-xl border border-navy/25 bg-navy-subtle/60 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -221,7 +255,11 @@
             </div>
           </div>
 
-          <!-- PAYMENT MODE & KARYAKARTA CASH RECONCILIATION -->
+          
+</div>`;
+      } else if (activeCard.id === 'reconcile') {
+        innerHtml = `<div class="space-y-5">
+<!-- PAYMENT MODE & KARYAKARTA CASH RECONCILIATION -->
           <section class="p-4 rounded-xl border border-stone-200 bg-stone-50/80 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-xs sm:text-sm font-bold text-navy">💳 व्यवहार माध्यम व रोकड ताळमेळ (UPI / Cash / Bank Reconciliation)</h3>
@@ -259,7 +297,11 @@
           <!-- KARYAKARTA-WISE COLLECTION & DEPOSIT LEDGER (FULL ACCESS FOR KHAJANCHI) -->
           ${buildKaryakartaSummaryHTML()}
 
-          <!-- PREVIOUS YEAR BALANCE & OTHER DONATIONS INPUTS -->
+          
+</div>`;
+      } else if (activeCard.id === 'income') {
+        innerHtml = `<div class="space-y-5">
+<!-- PREVIOUS YEAR BALANCE & OTHER DONATIONS INPUTS -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
             <div class="p-3.5 rounded border border-amber-200 bg-amber-50/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div>
@@ -368,7 +410,11 @@
             </div>
           </section>
 
-          <!-- EXPENSE TABLE -->
+          
+</div>`;
+      } else {
+        innerHtml = `<div class="space-y-5">
+<!-- EXPENSE TABLE -->
           <section class="space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-sm sm:text-base font-bold text-navy">ब) संमेलन खर्च व आगाऊ तपशील (Expenses & Advance Statement)</h3>
@@ -423,6 +469,20 @@
               <button type="button" onclick="addExpense()" class="px-4 py-2 text-xs font-semibold text-white bg-navy rounded hover:bg-navy-light">+ खर्च जोडा</button>
             </div>
           </div>
+
+</div>`;
+      }
+
+      return `
+        <div class="space-y-4 ufx-animate-page">
+          <div class="smm-view-topbar">
+            <button type="button" onclick="closePage4SubCard()"
+              class="px-4 py-2 text-xs sm:text-sm font-bold text-white bg-navy hover:bg-navy-light rounded-xl shadow-xs transition">
+              ← सर्व हिशेब विभाग (Back)
+            </button>
+            <span class="text-xs sm:text-sm font-bold text-navy truncate">${esc(activeCard.label)}</span>
+          </div>
+          ${innerHtml}
         </div>
       `;
     }

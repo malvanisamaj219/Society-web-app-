@@ -355,27 +355,6 @@
       }
     })();
 
-    (function ensureArchiveVisibleInDOM() {
-      if (typeof renderAll === 'function') {
-        const _origAll = renderAll;
-        window.renderAll = function() {
-          const res = _origAll.apply(this, arguments);
-          try {
-            const pc = document.getElementById('page-container');
-            if (pc && (state.currentPage === 1 || state.currentPage === 6) && (isAdminRole() || isKhajindarRole())) {
-              if (!pc.querySelector('#central-archive-tbody') && typeof renderAdminArchiveHubCard === 'function') {
-                const wrap = document.createElement('div');
-                wrap.className = 'mt-6';
-                wrap.innerHTML = renderAdminArchiveHubCard();
-                pc.appendChild(wrap);
-              }
-            }
-          } catch (_) {}
-          return res;
-        };
-      }
-    })();
-
     // ==================== INITIALIZE ====================
     window.addEventListener('DOMContentLoaded', () => {
       applyOfficialLogos();
@@ -568,6 +547,22 @@
       );
     }
 
+    let page8SubCardOpen = false;
+    let page8ActiveSubTab = 'regfee';
+
+    function openPage8SubCard(tabId) {
+      page8ActiveSubTab = tabId || 'regfee';
+      page8SubCardOpen = true;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closePage8SubCard() {
+      page8SubCardOpen = false;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function renderPage8KaryakartaPaymentConfirmation() {
       const mList = Array.isArray(state.memberAccounts) ? state.memberAccounts : [];
       const pendingFeeList = mList.filter(m => m && isFeeConfirmationForMe(m));
@@ -589,21 +584,38 @@
 
       const myStats = getKaryakartaStats(userSession.name || '');
 
-      return `
-        <div class="space-y-5">
-          <div class="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-base sm:text-lg font-bold text-navy">💳 पेमेंट कन्फर्मेशन (Payment Confirmation)</h2>
-              <p class="text-xs text-gray-600 mt-0.5">नोंदणीकृत सदस्यांकडून वर्गणी / नवीन सदस्य फी स्वीकारून त्वरित Confirm करा.</p>
+      const cards = [
+        { id: 'regfee', label: `नवीन सदस्य फी (${pendingFeeList.length})`, sub: 'Fee Confirmation', bg: 'bg-blue-100', icon: '💳' },
+        { id: 'pending', label: `प्रलंबित पेमेंट (${pendingVargani.length + pendingDonations.length})`, sub: 'वर्गणी / देणगी बाकी', bg: 'bg-amber-100', icon: '⏳' },
+        { id: 'confirmed', label: `Confirm यादी (${paidVargani.length})`, sub: 'पूर्ण झालेली पेमेंट्स', bg: 'bg-emerald-100', icon: '✅' }
+      ];
+
+      if (!page8SubCardOpen) {
+        return `
+          <div class="space-y-5 ufx-animate-page">
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-navy">💳 पेमेंट कन्फर्मेशन (Payment Confirmation)</h2>
+                <p class="text-xs text-gray-600 mt-0.5">एकूण संकलन: ${formatINR(myStats.collected)} • 📱 UPI: ${formatINR(myStats.upiPaid)} • 💵 Cash: ${formatINR(myStats.cashPaid)}</p>
+              </div>
             </div>
-            <div class="flex flex-wrap gap-2 text-xs font-semibold">
-              <span class="px-3 py-1 rounded-full bg-white border border-navy/20 text-navy">एकूण संकलन: ${formatINR(myStats.collected)}</span>
-              <span class="px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800">📱 UPI: ${formatINR(myStats.upiPaid)}</span>
-              <span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-900">💵 Cash: ${formatINR(myStats.cashPaid)}</span>
+            <div class="smm-tile-grid">
+              ${cards.map(c => `
+                <button type="button" onclick="openPage8SubCard('${c.id}')" class="smm-tile-card">
+                  <div class="smm-tile-circle ${c.bg} text-3xl">${c.icon}</div>
+                  <div class="smm-tile-title">${esc(c.label)}</div>
+                  <div class="text-[11px] text-gray-500 mt-1">${esc(c.sub)}</div>
+                </button>
+              `).join('')}
             </div>
           </div>
+        `;
+      }
 
-          <section class="rounded-xl border border-blue-200 bg-blue-50/40 p-4 space-y-3">
+      const activeCard = cards.find(c => c.id === page8ActiveSubTab) || cards[0];
+      let innerHtml = '';
+      if (activeCard.id === 'regfee') {
+        innerHtml = `<section class="rounded-xl border border-blue-200 bg-blue-50/40 p-4 space-y-3">
             <h3 class="text-sm font-bold text-blue-950">1. नवीन सदस्य फी Confirmation (${pendingFeeList.length})</h3>
             ${pendingFeeList.length === 0
               ? `<p class="text-xs text-gray-600 bg-white p-3 rounded-lg border border-blue-100">✔ सध्या कोणतेही प्रलंबित नवीन सदस्य फी पेमेंट नाही.</p>`
@@ -630,7 +642,9 @@
             }
           </section>
 
-          <section class="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-3">
+          `;
+      } else if (activeCard.id === 'pending') {
+        innerHtml = `<section class="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-3">
             <h3 class="text-sm font-bold text-amber-950">2. प्रलंबित वर्गणी / देणगी Confirm करा (${pendingVargani.length + pendingDonations.length})</h3>
             ${pendingVargani.length === 0 && pendingDonations.length === 0
               ? `<p class="text-xs text-gray-600 bg-white p-3 rounded-lg border border-amber-100">✔ तुमच्याकडे कोणतीही बाकी (Pending) वर्गणी किंवा देणगी नोंद नाही.</p>`
@@ -686,7 +700,9 @@
             }
           </section>
 
-          <section class="rounded-xl border border-stone-200 bg-white p-4 space-y-2.5">
+          `;
+      } else {
+        innerHtml = `<section class="rounded-xl border border-stone-200 bg-white p-4 space-y-2.5">
             <h3 class="text-sm font-bold text-navy">3. Confirm केलेली पेमेंट्स (${paidVargani.length})</h3>
             ${paidVargani.length === 0
               ? `<p class="text-xs text-gray-500">अद्याप कोणतीही Confirm केलेली पेमेंट नोंद नाही.</p>`
@@ -715,6 +731,19 @@
                 </div>`
             }
           </section>
+`;
+      }
+
+      return `
+        <div class="space-y-4 ufx-animate-page">
+          <div class="smm-view-topbar">
+            <button type="button" onclick="closePage8SubCard()"
+              class="px-4 py-2 text-xs sm:text-sm font-bold text-white bg-navy hover:bg-navy-light rounded-xl shadow-xs transition">
+              ← सर्व पेमेंट कार्ड्स (Back)
+            </button>
+            <span class="text-xs sm:text-sm font-bold text-navy truncate">${esc(activeCard.label)}</span>
+          </div>
+          ${innerHtml}
         </div>
       `;
     }

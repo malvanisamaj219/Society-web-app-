@@ -25,6 +25,7 @@
     }
 
     function exportBackup() {
+      if (typeof isMemberRole === 'function' && isMemberRole()) { showToast('हा पर्याय सदस्यांसाठी उपलब्ध नाही.', 'warning'); return; }
       try { localStorage.setItem(LAST_BACKUP_META_KEY, new Date().toISOString()); } catch (e) {}
       refreshBackupStatusBadge();
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
@@ -259,6 +260,7 @@
     }
 
     function openPrintOptionsModal(defaultModuleId = null) {
+      if (typeof isMemberRole === 'function' && isMemberRole()) { showToast('सदस्यांसाठी प्रिंट / Excel पर्याय उपलब्ध नाही.', 'warning'); return; }
       const modal = document.getElementById('print-options-modal');
       if (!modal) return;
 
@@ -787,6 +789,7 @@
     }
 
     function exportSingleModuleExcel(modId) {
+      if (typeof isMemberRole === 'function' && isMemberRole()) { showToast('सदस्यांसाठी Excel डाउनलोड उपलब्ध नाही.', 'warning'); return; }
       const allowed = getAllowedPrintModules();
       if (!allowed.some(m => m.id === modId)) {
         showToast('तुम्हाला हा विभाग डाउनलोड करण्याची परवानगी नाही.', true);
@@ -796,6 +799,7 @@
     }
 
     function exportSelectedModulesExcel() {
+      if (typeof isMemberRole === 'function' && isMemberRole()) { showToast('सदस्यांसाठी Excel डाउनलोड उपलब्ध नाही.', 'warning'); return; }
       const chks = Array.from(document.querySelectorAll('input[name="print-mod-chk"]:checked'));
       const ids = chks.map(c => c.value).filter(Boolean);
       if (ids.length === 0) {
@@ -817,6 +821,7 @@
     }
 
     function printSingleModule(moduleId) {
+      if (typeof isMemberRole === 'function' && isMemberRole()) { showToast('सदस्यांसाठी प्रिंट पर्याय उपलब्ध नाही.', 'warning'); return; }
       activePrintSections = [moduleId];
       closePrintOptionsModal();
       printMode = 'report';
@@ -825,6 +830,7 @@
     }
 
     function printSelectedModules() {
+      if (typeof isMemberRole === 'function' && isMemberRole()) { showToast('सदस्यांसाठी प्रिंट पर्याय उपलब्ध नाही.', 'warning'); return; }
       const selected = Array.from(document.querySelectorAll('input[name="print-mod-chk"]:checked')).map(el => el.value);
       if (selected.length === 0) {
         showToast('कृपया प्रिंट करण्यासाठी किमान एक विभाग निवडा', true);
@@ -838,6 +844,7 @@
     }
 
     function printFullReport() {
+      if (typeof isMemberRole === 'function' && isMemberRole()) { showToast('सदस्यांसाठी प्रिंट पर्याय उपलब्ध नाही.', 'warning'); return; }
       openPrintOptionsModal();
     }
 

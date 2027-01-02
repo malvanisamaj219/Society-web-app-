@@ -10,6 +10,19 @@
       'दोडामार्ग (Dodamarg)'
     ];
 
+    function sanitizeMobile10(val) {
+      return String(val || '').replace(/\D/g, '').slice(0, 10);
+    }
+
+    function isValidMobile10(val) {
+      return /^\d{10}$/.test(String(val || '').trim());
+    }
+
+    function isValidEmailAddress(val) {
+      const s = String(val || '').trim();
+      return !s || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
+    }
+
     function makeEmptyFamilyMember() {
       return {
         name: '',
@@ -18,6 +31,7 @@
         gender: '',
         maritalStatus: '',
         mobile: '',
+        email: '',
         education: '',
         occupation: '',
         sameAsMember: true,
@@ -83,7 +97,8 @@
       address: '',
       area: '',
       education: '',
-      occupation: ''
+      occupation: '',
+      email: ''
     };
     let memberFormFamilyRows = [makeEmptyFamilyMember()];
     let regMemberSearchPhone = '';
@@ -104,7 +119,8 @@
         address: '',
         area: '',
         education: '',
-        occupation: ''
+        occupation: '',
+        email: ''
       };
       memberFormFamilyRows = [makeEmptyFamilyMember()];
     }
@@ -219,7 +235,7 @@
 
     function updateMemberFormFamilyRow(idx, field, val) {
       if (!memberFormFamilyRows[idx]) return;
-      memberFormFamilyRows[idx][field] = val;
+      memberFormFamilyRows[idx][field] = (field === 'mobile') ? sanitizeMobile10(val) : val;
     }
 
     function toggleMemberFormFamilySame(idx, checked) {
@@ -261,9 +277,16 @@
         document.getElementById('mp-member-age')?.focus();
         return;
       }
-      if (!mobile) {
-        showToast("कृपया 'मोबाईल क्रमांक (Mobile Number)' भरा", true);
+      const cleanMobile = sanitizeMobile10(mobile);
+      if (!isValidMobile10(cleanMobile)) {
+        showToast("कृपया अचूक १० अंकी मोबाईल क्रमांक भरा (फक्त अंक).", 'error');
         document.getElementById('mp-member-mobile')?.focus();
+        return;
+      }
+      const primaryEmail = String(memberFormState.email || '').trim();
+      if (!isValidEmailAddress(primaryEmail)) {
+        showToast("कृपया वैध ईमेल पत्ता (@ सह) टाका.", 'error');
+        document.getElementById('mp-member-email')?.focus();
         return;
       }
 
@@ -276,6 +299,19 @@
 
       const memberObj = { taluka, gav, address, area };
 
+      for (let fi = 0; fi < memberFormFamilyRows.length; fi++) {
+        const fm = memberFormFamilyRows[fi];
+        if (!fm || !String(fm.name || '').trim()) continue;
+        const fmMob = sanitizeMobile10(fm.mobile);
+        if (String(fm.mobile || '').trim() && !isValidMobile10(fmMob)) {
+          showToast(`कुटुंब सदस्य #${fi + 1}: कृपया वैध १० अंकी मोबाईल नंबर टाका.`, 'error');
+          return;
+        }
+        if (!isValidEmailAddress(fm.email)) {
+          showToast(`कुटुंब सदस्य #${fi + 1}: कृपया वैध ईमेल (@ सह) टाका.`, 'error');
+          return;
+        }
+      }
       const cleanedFamily = memberFormFamilyRows
         .map(m => {
           const loc = resolveFamilyMemberLocation(m, memberObj);
@@ -285,7 +321,8 @@
             age: String(m.age || '').trim(),
             gender: String(m.gender || '').trim(),
             maritalStatus: String(m.maritalStatus || '').trim(),
-            mobile: String(m.mobile || '').trim(),
+            mobile: sanitizeMobile10(m.mobile),
+            email: String(m.email || '').trim(),
             education: String(m.education || '').trim(),
             occupation: String(m.occupation || '').trim(),
             sameAsMember: m.sameAsMember !== false,
@@ -327,7 +364,8 @@
         age,
         gender: String(memberFormState.gender || '').trim(),
         maritalStatus: String(memberFormState.maritalStatus || '').trim(),
-        mobile,
+        mobile: cleanMobile,
+        email: primaryEmail,
         taluka,
         gav,
         address,
@@ -394,7 +432,10 @@
     function isOwnMemberProfile(profile) {
       if (!profile) return false;
       if (!isMemberRole()) return true;
-      const myMob = normMobile10(userSession.mobile);
+      const myId = String((userSession && userSession.membershipId) || '').trim().toUpperCase();
+      const profId = String(profile.membershipId || '').trim().toUpperCase();
+      if (myId && profId && myId === profId) return true;
+      const myMob = normMobile10(userSession && userSession.mobile);
       if (!myMob || myMob.length < 10) return false;
       if (normMobile10(profile.mobile) === myMob) return true;
       return Array.isArray(profile.familyMembers) && profile.familyMembers.some(f => normMobile10(f.mobile) === myMob);
@@ -411,6 +452,8 @@
 
       regMemberEditDraft = {
         id: target.id,
+        membershipId: target.membershipId || '',
+        email: target.email || '',
         fullName: target.fullName || '',
         age: target.age || '',
         gender: target.gender || '',
@@ -437,6 +480,9 @@
     function cancelEditRegisteredMember() {
       regMemberEditMode = false;
       regMemberEditDraft = null;
+      if (isMemberRole() && memberModeTab === 'edit') {
+        memberModeTab = '';
+      }
       renderAll();
     }
 
@@ -463,7 +509,7 @@
 
     function updateRegEditFamilyRow(idx, field, val) {
       if (!regMemberEditDraft || !regMemberEditDraft.familyMembers[idx]) return;
-      regMemberEditDraft.familyMembers[idx][field] = val;
+      regMemberEditDraft.familyMembers[idx][field] = (field === 'mobile') ? sanitizeMobile10(val) : val;
     }
 
     function toggleRegEditFamilySame(idx, checked) {
@@ -474,34 +520,56 @@
 
     function saveEditedRegisteredMember() {
       if (!regMemberEditDraft) return;
-      const fullName = String(regMemberEditDraft.fullName || '').trim();
-      const age = String(regMemberEditDraft.age || '').trim();
-      const mobile = String(regMemberEditDraft.mobile || '').trim();
-
-      if (!fullName || !mobile) {
-        showToast('कृपया नाव व मोबाईल क्रमांक भरा', true);
-        return;
-      }
-
       if (!Array.isArray(state.memberProfiles)) state.memberProfiles = [];
       const list = state.memberProfiles;
       const idx = list.findIndex(p => String(p.id) === String(regMemberEditDraft.id));
       if (idx === -1) {
-        showToast('सदस्य नोंद सापडली नाही — कृपया पुन्हा शोधा', true);
+        showToast('सदस्य नोंद सापडली नाही — कृपया पुन्हा शोधा', 'error');
         return;
       }
-      if (isMemberRole() && !isOwnMemberProfile(list[idx])) {
-        showToast('तुम्ही फक्त तुमच्या स्वतःच्या मोबाईल नंबरवरील कुटुंबाची माहिती एडिट करू शकता.', true);
+      const existing = list[idx];
+      const memberOnly = isMemberRole();
+      if (memberOnly && !isOwnMemberProfile(existing)) {
+        showToast('तुम्ही फक्त तुमच्या स्वतःच्या कुटुंबाची माहिती एडिट करू शकता.', 'error');
         return;
       }
 
-      const taluka = String(regMemberEditDraft.taluka || '').trim();
-      const gav = String(regMemberEditDraft.gav || '').trim();
-      const address = String(regMemberEditDraft.address || '').trim();
-      const area = String(regMemberEditDraft.area || '').trim();
+      const fullName = memberOnly ? String(existing.fullName || '').trim() : String(regMemberEditDraft.fullName || '').trim();
+      const age = memberOnly ? String(existing.age || '').trim() : String(regMemberEditDraft.age || '').trim();
+      const mobile = memberOnly ? sanitizeMobile10(existing.mobile || userSession.mobile) : sanitizeMobile10(regMemberEditDraft.mobile);
+      const primaryEmail = memberOnly ? String(existing.email || '').trim() : String(regMemberEditDraft.email || '').trim();
+
+      if (!fullName || !isValidMobile10(mobile)) {
+        showToast('कृपया अचूक नाव व १० अंकी मोबाईल क्रमांक भरा.', 'error');
+        return;
+      }
+      if (!memberOnly && !isValidEmailAddress(primaryEmail)) {
+        showToast('कृपया वैध ईमेल पत्ता (@ सह) टाका.', 'error');
+        return;
+      }
+
+      const draftFam = Array.isArray(regMemberEditDraft.familyMembers) ? regMemberEditDraft.familyMembers : [];
+      for (let fi = 0; fi < draftFam.length; fi++) {
+        const fm = draftFam[fi];
+        if (!fm || !String(fm.name || '').trim()) continue;
+        const fmMobRaw = String(fm.mobile || '').trim();
+        if (fmMobRaw && !isValidMobile10(sanitizeMobile10(fmMobRaw))) {
+          showToast(`कुटुंब सदस्य #${fi + 1}: कृपया वैध १० अंकी मोबाईल नंबर टाका.`, 'error');
+          return;
+        }
+        if (!isValidEmailAddress(fm.email)) {
+          showToast(`कुटुंब सदस्य #${fi + 1}: कृपया वैध ईमेल (@ सह) टाका.`, 'error');
+          return;
+        }
+      }
+
+      const taluka = memberOnly ? String(existing.taluka || '').trim() : String(regMemberEditDraft.taluka || '').trim();
+      const gav = memberOnly ? String(existing.gav || '').trim() : String(regMemberEditDraft.gav || '').trim();
+      const address = memberOnly ? String(existing.address || '').trim() : String(regMemberEditDraft.address || '').trim();
+      const area = memberOnly ? String(existing.area || '').trim() : String(regMemberEditDraft.area || '').trim();
       const memberObj = { taluka, gav, address, area };
 
-      const cleanedFamily = (regMemberEditDraft.familyMembers || [])
+      const cleanedFamily = draftFam
         .map(m => {
           const loc = resolveFamilyMemberLocation(m, memberObj);
           return {
@@ -510,7 +578,8 @@
             age: String(m.age || '').trim(),
             gender: String(m.gender || '').trim(),
             maritalStatus: String(m.maritalStatus || '').trim(),
-            mobile: String(m.mobile || '').trim(),
+            mobile: sanitizeMobile10(m.mobile),
+            email: String(m.email || '').trim(),
             education: String(m.education || '').trim(),
             occupation: String(m.occupation || '').trim(),
             sameAsMember: m.sameAsMember !== false,
@@ -522,31 +591,51 @@
         })
         .filter(m => m.name !== '');
 
-      list[idx] = {
-        ...list[idx],
+      const updatedProfile = {
+        ...existing,
         fullName,
         age,
-        gender: String(regMemberEditDraft.gender || '').trim(),
-        maritalStatus: String(regMemberEditDraft.maritalStatus || '').trim(),
+        gender: memberOnly ? String(existing.gender || '').trim() : String(regMemberEditDraft.gender || '').trim(),
+        maritalStatus: memberOnly ? String(existing.maritalStatus || '').trim() : String(regMemberEditDraft.maritalStatus || '').trim(),
         mobile,
+        email: primaryEmail,
         taluka,
         gav,
         address,
         area,
-        education: String(regMemberEditDraft.education || '').trim(),
-        occupation: String(regMemberEditDraft.occupation || '').trim(),
+        education: memberOnly ? String(existing.education || '').trim() : String(regMemberEditDraft.education || '').trim(),
+        occupation: memberOnly ? String(existing.occupation || '').trim() : String(regMemberEditDraft.occupation || '').trim(),
         familyMembers: cleanedFamily,
         updatedAt: Date.now()
       };
 
+      list[idx] = updatedProfile;
       state.memberProfiles = list;
-      regMemberFoundId = list[idx].id;
-      saveState();
+
+      if (Array.isArray(state.memberAccounts)) {
+        const matchAcc = state.memberAccounts.find(a =>
+          a && ((updatedProfile.membershipId && String(a.membershipId || '').trim().toUpperCase() === String(updatedProfile.membershipId).trim().toUpperCase()) ||
+          (mobile && normMobile10(a.mobile) === mobile))
+        );
+        if (matchAcc) {
+          matchAcc.profileDraft = { ...(matchAcc.profileDraft || {}), familyMembers: cleanedFamily };
+          matchAcc.updatedAt = Date.now();
+        }
+      }
+
+      regMemberFoundId = updatedProfile.id;
       regMemberEditMode = false;
       regMemberEditDraft = null;
+      if (memberOnly && memberModeTab === 'edit') memberModeTab = '';
+
+      saveState(true, memberOnly ? '✔ कुटुंब तपशील सेव्ह झाले (Approval साठी पाठवले)!' : '✔ सदस्याची माहिती सेव्ह झाली (Changes saved)!');
       renderAll();
-      showToast('✔ सदस्याची माहिती सेव्ह झाली!');
-      setTimeout(() => syncWithGoogleDrive(true), 200);
+
+      if (memberOnly && typeof submitMemberFamilyUpdateRequest === 'function') {
+        submitMemberFamilyUpdateRequest(updatedProfile).catch(() => {});
+      } else {
+        setTimeout(() => syncWithGoogleDrive(true), 200);
+      }
     }
 
     function renderTalukaOptions(selectedVal) {
@@ -655,8 +744,8 @@
             </div>
             <div>
               <label class="block text-[11px] font-medium text-gray-700 mb-1">मोबाईल क्रमांक (Mobile Number)</label>
-              <input type="tel" value="${esc(fm.mobile)}" placeholder="१० अंकी मोबाईल नंबर"
-                oninput="updateMemberFormFamilyRow(${idx}, 'mobile', this.value)"
+              <input type="tel" inputmode="numeric" maxlength="10" value="${esc(fm.mobile)}" placeholder="१० अंकी मोबाईल नंबर"
+                oninput="this.value=sanitizeMobile10(this.value); updateMemberFormFamilyRow(${idx}, 'mobile', this.value)"
                 class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
             </div>
             <div>
@@ -669,6 +758,12 @@
               <label class="block text-[11px] font-medium text-gray-700 mb-1">व्यवसाय / नोकरी (Occupation)</label>
               <input type="text" value="${esc(fm.occupation)}" placeholder="व्यवसाय किंवा नोकरी"
                 oninput="updateMemberFormFamilyRow(${idx}, 'occupation', this.value)"
+                class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-gray-700 mb-1">ईमेल (Email — @ सह, पर्यायी)</label>
+              <input type="email" value="${esc(fm.email || '')}" placeholder="उदा. name@example.com"
+                oninput="updateMemberFormFamilyRow(${idx}, 'email', this.value)"
                 class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
             </div>
           </div>
@@ -718,8 +813,8 @@
             </div>
             <div>
               <label class="block text-xs font-semibold text-gray-700 mb-1">मोबाईल क्रमांक (Mobile Number) *</label>
-              <input id="mp-member-mobile" type="tel" value="${esc(memberFormState.mobile)}" placeholder="१० अंकी मोबाईल नंबर"
-                oninput="updateMemberFormField('mobile', this.value)"
+              <input id="mp-member-mobile" type="tel" inputmode="numeric" maxlength="10" value="${esc(memberFormState.mobile)}" placeholder="१० अंकी मोबाईल नंबर"
+                oninput="this.value=sanitizeMobile10(this.value); updateMemberFormField('mobile', this.value)"
                 class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
             </div>
             <div>
@@ -753,10 +848,16 @@
                 oninput="updateMemberFormField('education', this.value)"
                 class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
             </div>
-            <div class="sm:col-span-2">
+            <div>
               <label class="block text-xs font-semibold text-gray-700 mb-1">व्यवसाय / नोकरी (Occupation)</label>
               <input id="mp-member-occupation" type="text" value="${esc(memberFormState.occupation)}" placeholder="व्यवसाय किंवा नोकरीचा तपशील"
                 oninput="updateMemberFormField('occupation', this.value)"
+                class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">ईमेल (Email — @ सह, पर्यायी)</label>
+              <input id="mp-member-email" type="email" value="${esc(memberFormState.email || '')}" placeholder="उदा. member@example.com"
+                oninput="updateMemberFormField('email', this.value)"
                 class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
             </div>
           </div>
@@ -857,8 +958,8 @@
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-medium text-gray-700 mb-1">मोबाईल क्रमांक (Mobile Number)</label>
-                <input type="tel" value="${esc(fm.mobile)}" oninput="updateRegEditFamilyRow(${idx}, 'mobile', this.value)"
+                <label class="block text-[11px] font-medium text-gray-700 mb-1">मोबाईल क्रमांक (१० अंक)</label>
+                <input type="tel" inputmode="numeric" maxlength="10" value="${esc(fm.mobile)}" oninput="this.value=sanitizeMobile10(this.value); updateRegEditFamilyRow(${idx}, 'mobile', this.value)"
                   class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
               </div>
               <div>
@@ -869,6 +970,11 @@
               <div>
                 <label class="block text-[11px] font-medium text-gray-700 mb-1">व्यवसाय / नोकरी (Occupation)</label>
                 <input type="text" value="${esc(fm.occupation)}" oninput="updateRegEditFamilyRow(${idx}, 'occupation', this.value)"
+                  class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-medium text-gray-700 mb-1">ईमेल (Email — @ सह, पर्यायी)</label>
+                <input type="email" value="${esc(fm.email || '')}" placeholder="name@example.com" oninput="updateRegEditFamilyRow(${idx}, 'email', this.value)"
                   class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
               </div>
             </div>
@@ -886,7 +992,23 @@
               </button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            ${isMemberRole() ? `
+            <div class="smm-readonly-card p-3.5 sm:p-4 space-y-2 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-stone-200">
+                <span class="font-bold text-navy">🔒 मुख्य सदस्य तपशील (Read-Only)</span>
+                <span class="text-[10.5px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-semibold">फक्त कुटुंबातील सदस्य बदलता येतील</span>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-gray-800">
+                <div><span class="text-gray-500 block text-[10px]">नाव</span><strong>${esc(found.fullName || '-')}</strong></div>
+                <div><span class="text-gray-500 block text-[10px]">Membership ID</span><strong class="font-mono text-navy">${esc(found.membershipId || userSession.membershipId || '-')}</strong></div>
+                <div><span class="text-gray-500 block text-[10px]">मोबाईल</span><strong>${esc(found.mobile || '-')}</strong></div>
+                <div><span class="text-gray-500 block text-[10px]">एरिया</span><strong>${esc(found.area || '-')}</strong></div>
+                <div><span class="text-gray-500 block text-[10px]">गाव / तालुका</span><strong>${esc([found.gav, found.taluka].filter(Boolean).join(', ') || '-')}</strong></div>
+                <div><span class="text-gray-500 block text-[10px]">व्यवसाय</span><strong>${esc(found.occupation || '-')}</strong></div>
+              </div>
+              <p class="text-[11px] text-gray-500">मुख्य सदस्य माहिती बदलायची असल्यास कृपया तुमच्या विभागातील कार्यकर्त्यांशी संपर्क साधा.</p>
+            </div>
+            ` : `            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
               <div>
                 <label class="block text-xs font-semibold text-gray-700 mb-1">नाव (Name) *</label>
                 <input type="text" value="${esc(regMemberEditDraft.fullName)}" oninput="updateRegEditDraftField('fullName', this.value)"
@@ -954,6 +1076,7 @@
                   class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
               </div>
             </div>
+            `}
 
             <div class="space-y-3 pt-2 border-t border-stone-200">
               <div class="flex items-center justify-between gap-2">
@@ -990,8 +1113,8 @@
             </div>
           `;
         }
-        return typeof renderPage1MemberDirectory === 'function'
-          ? renderPage1MemberDirectory()
+        return typeof renderMemberDirectory === 'function'
+          ? `<div class="space-y-4">${renderMemberDirectory()}</div>`
           : `<div class="space-y-4">${detailsCardHtml}</div>`;
       }
 
@@ -1000,7 +1123,7 @@
           <div class="p-4 sm:p-5 rounded-xl bg-stone-50 border border-stone-200 space-y-2.5">
             <label class="block text-xs font-bold text-navy">नोंदणीकृत संपर्क क्रमांक टाका (Registered Contact Number) *</label>
             <div class="flex flex-col sm:flex-row gap-2.5">
-              <input id="reg-member-phone-input" type="tel" value="${esc(regMemberSearchPhone)}"
+              <input id="reg-member-phone-input" type="tel" inputmode="numeric" maxlength="10" value="${esc(regMemberSearchPhone)}"
                 placeholder="१० अंकी मोबाईल / संपर्क क्रमांक टाका"
                 oninput="setRegMemberSearchPhone(this.value)"
                 onkeydown="if(event.key==='Enter') searchRegisteredMemberByPhone()"
@@ -1467,7 +1590,7 @@
               </div>
               <div>
                 <label class="block font-semibold text-gray-700 mb-1">संपर्क मोबाईल नंबर *</label>
-                <input id="mcu-contact" type="tel" value="${esc(myMob)}" placeholder="१० अंकी मोबाईल नंबर" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+                <input id="mcu-contact" type="tel" inputmode="numeric" maxlength="10" value="${esc(myMob)}" placeholder="१० अंकी मोबाईल नंबर" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
               </div>
               <div id="mcu-dance-fields">
                 <label class="block font-semibold text-gray-700 mb-1">गाण्याचे नाव (नृत्यासाठी)</label>
@@ -1766,7 +1889,7 @@
               </div>
               <div>
                 <label class="block font-semibold text-gray-700 mb-1">संपर्क मोबाईल नंबर *</label>
-                <input id="ms-mobile" type="tel" value="${esc(myMob)}" placeholder="१० अंकी मोबाईल नंबर" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
+                <input id="ms-mobile" type="tel" inputmode="numeric" maxlength="10" value="${esc(myMob)}" placeholder="१० अंकी मोबाईल नंबर" class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
               </div>
               <div>
                 <label class="block font-semibold text-gray-700 mb-1">📷 गुणपत्रिका / प्रमाणपत्र फोटो अपलोड (20 KB ते 100 KB) *</label>
@@ -2045,9 +2168,9 @@
 
       const firstCardHtml = isMemberRole() && hasRegisteredFamily
         ? renderAppTile({
-            onclick: `memberModeTab='edit'; startEditRegisteredMember('${myProfile.id}');`,
-            title: 'Edit Member Details',
-            label: 'Edit Member Details',
+            onclick: `memberModeTab='edit'; startEditRegisteredMember('${esc(myProfile.id)}');`,
+            title: 'माझे कुटुंब तपशील एडिट करा (Family Details Only)',
+            label: 'Edit Family Details',
             active: isEditTab,
             circleBg: 'bg-amber-100',
             svg: svgEditDoc
@@ -2914,10 +3037,11 @@
                   class="px-3.5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition">
                   ⬇️ PNG डाउनलोड करा
                 </button>
+                ${isMemberRole() ? '' : `
                 <button type="button" onclick="printMemberIdCard()"
                   class="px-3.5 py-2 text-xs font-bold text-white bg-navy hover:bg-navy-light rounded-xl shadow-xs transition">
                   🖨️ प्रिंट / PDF
-                </button>
+                </button>`}
               </div>
             </div>
 
@@ -2930,7 +3054,7 @@
               </div>
               <div>
                 <label class="block font-semibold text-gray-700 mb-1">📞 आपत्कालीन संपर्क (Emergency Contact)</label>
-                <input id="mid-emergency-contact" type="tel" value="${esc(ctx.emergencyContact)}" placeholder="कुटुंबातील व्यक्तीचा १० अंकी नंबर"
+                <input id="mid-emergency-contact" type="tel" inputmode="numeric" maxlength="10" value="${esc(ctx.emergencyContact)}" placeholder="कुटुंबातील व्यक्तीचा १० अंकी नंबर"
                   class="w-full px-3 py-2 text-sm bg-white border border-stone-300 rounded-lg" />
               </div>
               <div class="flex items-end">
@@ -2979,11 +3103,12 @@
         showToast('✔ डिजिटल ID कार्ड (PNG) डाउनलोड झाले!');
       } catch (err) {
         console.error(err);
-        showToast('इमेज तयार करताना अडचण आली — कृपया प्रिंट / PDF वापरा.', true);
+        showToast('इमेज तयार करताना अडचण आली — कृपया पुन्हा प्रयत्न करा.', 'error');
       }
     }
 
     function printMemberIdCard() {
+      if (isMemberRole()) { showToast('सदस्यांसाठी प्रिंट पर्याय उपलब्ध नाही.', 'warning'); return; }
       const ctx = getMemberIdCardContext();
       const printEl = document.getElementById('print-report-container');
       if (printEl) {

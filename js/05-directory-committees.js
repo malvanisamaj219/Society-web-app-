@@ -706,7 +706,7 @@
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="block font-semibold text-gray-700 mb-1">मोबाईल (१० अंक)</label>
-              <input id="rec-mobile" type="tel" class="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="9825000000" />
+              <input id="rec-mobile" type="tel" inputmode="numeric" maxlength="10" class="w-full px-3 py-2 border border-gray-300 rounded-lg" placeholder="9825000000" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" />
             </div>
             <div>
               <label class="block font-semibold text-gray-700 mb-1">विभाग / Area</label>
@@ -1075,7 +1075,7 @@
             ? (pIdx === 0
                 ? `<td rowspan="${people.length}" class="py-2 px-3 text-center whitespace-nowrap border-l border-b-2 border-stone-300 align-middle">
                     ${isOwn
-                      ? `<button type="button" onclick="startEditRegisteredMember('${p.id}')" class="px-2.5 py-1 text-[11px] font-bold text-white bg-bhagwa rounded hover:bg-bhagwa-dark shadow-xs">✏️ Edit</button>`
+                      ? `<button type="button" onclick="memberModeTab='edit'; startEditRegisteredMember('${esc(p.id)}')" class="px-2.5 py-1 text-[11px] font-bold text-white bg-bhagwa rounded hover:bg-bhagwa-dark shadow-xs">✏️ Edit Family</button>`
                       : `<span class="text-[11px] text-gray-400">फक्त पहा</span>`
                     }
                   </td>`
@@ -1227,7 +1227,7 @@
               ${typeof newMemberFormOpen !== 'undefined' && newMemberFormOpen ? '✕ फॉर्म बंद करा' : '➕ नवीन सदस्य जोडा (Add Member)'}
             </button>
             ` : ''}
-            <button type="button" onclick="openPrintOptionsModal('memberDirectory')" class="px-3 py-1 text-xs font-semibold text-navy bg-white border border-navy/30 rounded-full hover:bg-navy hover:text-white transition">🖨️ निर्देशिका प्रिंट</button>
+            ${isMemberRole() ? '' : `<button type="button" onclick="openPrintOptionsModal('memberDirectory')" class="px-3 py-1 text-xs font-semibold text-navy bg-white border border-navy/30 rounded-full hover:bg-navy hover:text-white transition">🖨️ निर्देशिका प्रिंट</button>`}
             <span class="px-3 py-1 rounded-full bg-navy text-white text-xs font-bold">${all.length} सदस्य</span>
           </div>
         </div>
@@ -1252,95 +1252,119 @@
     }
 
     // ==================== PAGE 1: MEMBER DIRECTORY (सदस्य निर्देशिका) ====================
+    let page1SubCardOpen = false;
+    let page1ActiveSubTab = 'approval';
+
+    function openPage1SubCard(tabId) {
+      page1ActiveSubTab = tabId || 'directory';
+      page1SubCardOpen = true;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closePage1SubCard() {
+      page1SubCardOpen = false;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function renderPage1MemberDirectory() {
       const all = Array.isArray(state.memberProfiles) ? state.memberProfiles : [];
       const totalFamilyMembers = all.reduce((sum, p) => sum + 1 + (Array.isArray(p.familyMembers) ? p.familyMembers.length : 0), 0);
+      const pendingMemCount = canVerifyMembers() ? getPendingMemberAccountsCount() : 0;
+      const archCount = (Array.isArray(state.deletedRecordsArchive) ? state.deletedRecordsArchive.length : 0) +
+                        (Array.isArray(state.deletedMemberArchive) ? state.deletedMemberArchive.length : 0);
 
-      return `
-        <div class="space-y-6">
-          <div class="heritage-hero-bg rounded-xl p-4 sm:p-5 text-white relative overflow-hidden shadow-md border border-gold/40">
-            <svg class="absolute bottom-0 right-0 w-72 h-20 opacity-15 pointer-events-none" viewBox="0 0 360 100" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0,100 L0,65 L35,65 L35,78 L65,78 L65,50 L110,50 L110,72 L150,72 L150,42 L205,42 L205,70 L255,70 L255,55 L310,55 L310,78 L360,78 L360,100 Z" fill="#FDE68A"/>
-            </svg>
-            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div class="flex items-center gap-3.5">
-                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/95 p-0.5 border-2 border-gold-light shadow-md shrink-0">
-                  <img src="${OFFICIAL_LOGO_URL}" alt="अधिकृत लोगो" class="w-full h-full object-contain rounded-full" />
+      const cards = [];
+      if (canVerifyMembers()) {
+        cards.push({
+          id: 'approval',
+          label: pendingMemCount > 0 ? `Approval व फी (${pendingMemCount})` : 'Approval व फी',
+          sub: 'सदस्य अर्ज व फी मंजुरी',
+          bg: 'bg-emerald-100',
+          icon: '✅'
+        });
+      }
+      cards.push({
+        id: 'directory',
+        label: `सदस्य निर्देशिका (${all.length})`,
+        sub: `एकूण सदस्य: ${totalFamilyMembers}`,
+        bg: 'bg-sky-100',
+        icon: '👥'
+      });
+      if (isKhajindarOrAdmin()) {
+        cards.push({
+          id: 'notices',
+          label: 'सूचना व अभिप्राय',
+          sub: 'ट्रस्ट सूचना फलक व अभिप्राय',
+          bg: 'bg-amber-100',
+          icon: '📢'
+        });
+        cards.push({
+          id: 'archive',
+          label: `Archive (${archCount})`,
+          sub: 'डिलीट डेटा Restore करा',
+          bg: 'bg-rose-100',
+          icon: '🗄️'
+        });
+      }
+
+      if (!page1SubCardOpen) {
+        return `
+          <div class="space-y-5 ufx-animate-page">
+            <div class="heritage-hero-bg rounded-2xl p-4 sm:p-5 text-white relative overflow-hidden shadow-md border border-gold/40">
+              <div class="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center gap-3.5">
+                  <div class="w-14 h-14 rounded-full bg-white/95 p-0.5 border-2 border-gold-light shadow-md shrink-0">
+                    <img src="${OFFICIAL_LOGO_URL}" alt="अधिकृत लोगो" class="w-full h-full object-contain rounded-full" />
+                  </div>
+                  <div>
+                    <h2 class="text-lg sm:text-xl font-bold text-white">१. सदस्य निर्देशिका व व्यवस्थापन</h2>
+                    <p class="text-[11px] text-amber-100 font-semibold mt-0.5">कुटुंबे: ${all.length} • एकूण सदस्य: ${totalFamilyMembers}${pendingMemCount > 0 ? ` • प्रलंबित अर्ज: ${pendingMemCount}` : ''}</p>
+                  </div>
                 </div>
-                <div>
-                  <h2 class="text-lg sm:text-xl font-bold text-white">Sindhudurg Mitra Mandal Trust — सदस्य निर्देशिका</h2>
-                  <p class="text-[11px] text-amber-200 font-semibold mt-0.5">Trust Reg. No.: GUJ/23664/AHMEDABAD • Society Reg. No.: F/23245/Ahmedabad (Dt. 30/10/2026)</p>
-                  <p class="text-xs text-white/90 mt-0.5">नोंदणीकृत कुटुंबे: <strong>${all.length}</strong> • एकूण सदस्य संख्या: <strong>${totalFamilyMembers}</strong> • सर्व सदस्यांची माहिती येथे पहा</p>
-                </div>
+                ${isMemberRole() ? '' : `
+                <div class="flex flex-wrap gap-2 self-start sm:self-auto">
+                  <button type="button" onclick="exportSingleModuleExcel('memberDirectory')" class="px-3.5 py-2 text-xs font-bold text-white bg-emerald-600 border border-emerald-400 rounded-xl hover:bg-emerald-700 shadow-xs transition">
+                    📊 Excel डाउनलोड
+                  </button>
+                  <button type="button" onclick="openPrintOptionsModal('memberDirectory')" class="px-3.5 py-2 text-xs font-bold text-navy bg-amber-100 border border-gold-light rounded-xl hover:bg-white shadow-xs transition">
+                    🖨️ प्रिंट / सर्व Excel
+                  </button>
+                </div>`}
               </div>
-              <div class="flex flex-wrap gap-2 self-start sm:self-auto">
-                <button type="button" onclick="exportSingleModuleExcel('memberDirectory')" class="px-3.5 py-2 text-xs font-bold text-white bg-emerald-600 border border-emerald-400 rounded-md hover:bg-emerald-700 shadow-xs transition">
-                  📊 Excel डाउनलोड
+            </div>
+
+            <div class="smm-tile-grid">
+              ${cards.map(c => `
+                <button type="button" onclick="openPage1SubCard('${c.id}')" class="smm-tile-card">
+                  <div class="smm-tile-circle ${c.bg} text-3xl">${c.icon}</div>
+                  <div class="smm-tile-title">${esc(c.label)}</div>
+                  <div class="text-[11px] text-gray-500 mt-1">${esc(c.sub)}</div>
                 </button>
-                <button type="button" onclick="openPrintOptionsModal('memberDirectory')" class="px-3.5 py-2 text-xs font-bold text-navy bg-amber-100 border border-gold-light rounded-md hover:bg-white shadow-xs transition">
-                  🖨️ प्रिंट / सर्व Excel
-                </button>
-              </div>
+              `).join('')}
             </div>
           </div>
+        `;
+      }
 
-          ${renderMemberVerificationPanel()}
+      const activeCard = cards.find(c => c.id === page1ActiveSubTab) || cards[0];
+      let innerHtml = '';
+      if (activeCard.id === 'approval') innerHtml = renderMemberVerificationPanel();
+      else if (activeCard.id === 'notices') innerHtml = renderAdminNoticeAndFeedbackPanel();
+      else if (activeCard.id === 'archive' && typeof renderAdminArchiveHubCard === 'function') innerHtml = renderAdminArchiveHubCard();
+      else innerHtml = renderMemberDirectory();
 
-          ${renderAdminNoticeAndFeedbackPanel()}
-
-          ${renderMemberDirectory()}
-
-          <!-- QUICK JUMP APP-TILE GRID -->
-          <section class="space-y-3">
-            <h3 class="text-sm font-bold text-navy">इतर विभागांवर थेट जा (Quick Navigation)</h3>
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
-              ${isAdminRole() ? `
-              <button type="button" onclick="goToPage(2)" class="ufx-card group flex flex-col items-center justify-center text-center p-4 rounded-2xl border-2 border-stone-200/80 bg-white hover:border-navy/40 hover:shadow-md shadow-xs transition min-h-[145px]">
-                <div class="w-16 h-16 rounded-full bg-purple-100 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
-                  <svg class="w-9 h-9" viewBox="0 0 48 48" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20L24 10l16 10H8z" fill="#C4B5FD"/><path d="M12 20v14M20 20v14M28 20v14M36 20v14M8 34h32v4H8z" fill="#E2E8F0"/></svg>
-                </div>
-                <span class="text-xs sm:text-sm font-bold text-navy">कमिटी रचना</span>
-              </button>` : ''}
-
-              <button type="button" onclick="goToPage(3)" class="ufx-card group flex flex-col items-center justify-center text-center p-4 rounded-2xl border-2 border-stone-200/80 bg-white hover:border-navy/40 hover:shadow-md shadow-xs transition min-h-[145px]">
-                <div class="w-16 h-16 rounded-full bg-amber-100 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
-                  <svg class="w-9 h-9" viewBox="0 0 48 48" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="7" width="22" height="30" rx="2.5" fill="#FFFFFF"/><path d="M15 15h12M15 21h10M15 27h6" stroke="#6B7280"/><path d="M27 31l10-10a2.5 2.5 0 0 1 3.5 3.5L30.5 34.5 25 36l2-5z" fill="#F59E0B"/></svg>
-                </div>
-                <span class="text-xs sm:text-sm font-bold text-navy">नोंदणी व यादी</span>
-              </button>
-
-              ${isKaryakartaRole() ? `
-              <button type="button" onclick="goToPage(8)" class="ufx-card group flex flex-col items-center justify-center text-center p-4 rounded-2xl border-2 border-stone-200/80 bg-white hover:border-navy/40 hover:shadow-md shadow-xs transition min-h-[145px]">
-                <div class="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
-                  <svg class="w-9 h-9" viewBox="0 0 48 48" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="13" width="34" height="22" rx="3" fill="#86EFAC"/><path d="M7 20h34" stroke="#1F2937"/><circle cx="33" cy="29" r="5" fill="#10B981"/><path d="M31 29l1.5 1.5L35.5 27.5" stroke="#FFFFFF" stroke-width="2"/></svg>
-                </div>
-                <span class="text-xs sm:text-sm font-bold text-navy">पेमेंट कन्फर्मेशन</span>
-              </button>` : ''}
-
-              ${isKhajindarOrAdmin() ? `
-              <button type="button" onclick="goToPage(4)" class="ufx-card group flex flex-col items-center justify-center text-center p-4 rounded-2xl border-2 border-stone-200/80 bg-white hover:border-navy/40 hover:shadow-md shadow-xs transition min-h-[145px]">
-                <div class="w-16 h-16 rounded-full bg-orange-100 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
-                  <svg class="w-9 h-9" viewBox="0 0 48 48" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 17l7-7 13 7" fill="#86EFAC"/><rect x="9" y="17" width="28" height="21" rx="3.5" fill="#D97706"/><rect x="29" y="24" width="10" height="7" rx="2" fill="#F59E0B"/></svg>
-                </div>
-                <span class="text-xs sm:text-sm font-bold text-navy">अंदाजपत्रक व हिशेब</span>
-              </button>` : ''}
-
-              ${!isKhajindarRole() ? `
-              <button type="button" onclick="goToPage(5)" class="ufx-card group flex flex-col items-center justify-center text-center p-4 rounded-2xl border-2 border-stone-200/80 bg-white hover:border-navy/40 hover:shadow-md shadow-xs transition min-h-[145px]">
-                <div class="w-16 h-16 rounded-full bg-cyan-100 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
-                  <svg class="w-9 h-9" viewBox="0 0 48 48" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="10" width="11" height="11" rx="2" fill="#FFFFFF"/><rect x="27" y="10" width="11" height="11" rx="2" fill="#FFFFFF"/><rect x="10" y="27" width="11" height="11" rx="2" fill="#FFFFFF"/><path d="M27 27h5v5h-5zM34 27h4v4h-4zM27 34h4v4h-4zM33 34h5v4h-5z" fill="#1E6F72" stroke="none"/></svg>
-                </div>
-                <span class="text-xs sm:text-sm font-bold text-navy">लाणी QR स्कॅनर</span>
-              </button>` : ''}
-
-              <button type="button" onclick="goToPage(6)" class="ufx-card group flex flex-col items-center justify-center text-center p-4 rounded-2xl border-2 border-stone-200/80 bg-white hover:border-navy/40 hover:shadow-md shadow-xs transition min-h-[145px]">
-                <div class="w-16 h-16 rounded-full bg-rose-100 flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform">
-                  <svg class="w-9 h-9" viewBox="0 0 48 48" fill="none" stroke="#1F2937" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="8" width="28" height="32" rx="3" fill="#FFFFFF"/><path d="M16 28v-6M24 28V16M32 28v-9" stroke="#1E6F72" stroke-width="3"/><path d="M14 33h20" stroke="#94A3B8"/></svg>
-                </div>
-                <span class="text-xs sm:text-sm font-bold text-navy">${isKaryakartaRole() ? 'सभा व ठराव (MOM)' : 'ट्रस्ट ऑडिट व प्रशासन'}</span>
-              </button>
-            </div>
-          </section>
+      return `
+        <div class="space-y-4 ufx-animate-page">
+          <div class="smm-view-topbar">
+            <button type="button" onclick="closePage1SubCard()"
+              class="px-4 py-2 text-xs sm:text-sm font-bold text-white bg-navy hover:bg-navy-light rounded-xl shadow-xs transition">
+              ← सर्व सदस्य विभाग (Back)
+            </button>
+            <span class="text-xs sm:text-sm font-bold text-navy truncate">${esc(activeCard.label)}</span>
+          </div>
+          ${innerHtml}
         </div>
       `;
     }
@@ -1440,253 +1464,205 @@
       renderAll();
     }
 
+    let page2SubCardOpen = false;
+    let page2ActiveSubTab = 'tree';
+
+    function openPage2SubCard(tabId) {
+      page2ActiveSubTab = tabId || 'tree';
+      page2SubCardOpen = true;
+      if (tabId === 'leadership') coreLeadershipEditOpen = true;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closePage2SubCard() {
+      page2SubCardOpen = false;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
     function renderPage2Committees() {
       const org = getOrgLeadership();
       const execSummary = [
-        org.vicePresidentName,
-        org.secretaryName,
-        org.jointSecretaryName,
-        org.treasurerName,
-        org.jointTreasurerName
+        org.vicePresidentName, org.secretaryName, org.jointSecretaryName, org.treasurerName, org.jointTreasurerName
       ].filter(Boolean).join(' • ');
+      const kList = Array.isArray(state.karyakartas) ? state.karyakartas : [];
+      const pendingK = kList.filter(k => k.status !== 'approved');
+      const approvedK = kList.filter(k => k.status === 'approved');
+      const td = (state && state.trustDetails) || {};
 
-      return `
-        <div class="space-y-6">
-          <div class="mod-page-header">
-            <div class="flex items-center gap-3">
-              <span class="mod-icon-badge">🏛️</span>
-              <div>
-                <h2 class="text-lg sm:text-xl font-bold text-navy">२. कमिटी रचना व संघटनात्मक वृक्ष</h2>
-                <p class="text-xs text-gray-500 mt-0.5">मुख्य कार्यकारिणी तपशील पाहण्यासाठी किंवा एडिट करण्यासाठी <strong>Edit</strong> बटणावर क्लिक करा.</p>
+      const cards = [
+        { id: 'tree', label: 'संघटनात्मक वृक्ष', sub: 'Organisation Tree', bg: 'bg-sky-100', icon: '🌳' },
+        { id: 'leadership', label: 'मुख्य कार्यकारिणी', sub: 'Core Leadership Edit', bg: 'bg-amber-100', icon: '👑' }
+      ];
+      if (isAdminRole()) {
+        cards.push({
+          id: 'karyakartas',
+          label: `कार्यकर्ता (${approvedK.length})`,
+          sub: pendingK.length > 0 ? `प्रलंबित: ${pendingK.length}` : 'मंजुरी व यादी',
+          bg: 'bg-emerald-100',
+          icon: '🤝'
+        });
+      }
+      cards.push({
+        id: 'contacts',
+        label: 'कमिटी संपर्क',
+        sub: 'जबाबदार कार्यकर्ता नंबर',
+        bg: 'bg-purple-100',
+        icon: '📋'
+      });
+      cards.push({
+        id: 'trustinfo',
+        label: 'ट्रस्ट नोंदणी तपशील',
+        sub: 'Trust & Society Reg.',
+        bg: 'bg-rose-100',
+        icon: '🏛️'
+      });
+
+      if (!page2SubCardOpen) {
+        return `
+          <div class="space-y-5 ufx-animate-page">
+            <div class="mod-page-header">
+              <div class="flex items-center gap-3">
+                <span class="mod-icon-badge">🏛️</span>
+                <div>
+                  <h2 class="text-lg sm:text-xl font-bold text-navy">२. कमिटी रचना व संघटनात्मक वृक्ष</h2>
+                  <p class="text-xs text-gray-500 mt-0.5">कोणताही विभाग उघडण्यासाठी खालील कार्डवर क्लिक करा</p>
+                </div>
               </div>
+              ${isMemberRole() ? '' : `<button type="button" onclick="openPrintOptionsModal('committees')" class="px-3.5 py-2 text-xs font-semibold text-navy bg-white border border-navy/30 rounded-full hover:bg-navy hover:text-white transition">🖨️ कमिटी प्रिंट</button>`}
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="openPrintOptionsModal('committees')" class="px-3.5 py-2 text-xs font-semibold text-navy bg-white border border-navy/30 rounded-full hover:bg-navy hover:text-white transition">🖨️ कमिटी प्रिंट</button>
-              <button type="button" onclick="toggleCoreLeadershipEdit()"
-              class="px-4 py-2 text-xs font-semibold rounded-full border transition ${
-                coreLeadershipEditOpen
-                  ? 'bg-white text-gray-700 border-stone-300 hover:bg-stone-100'
-                  : 'bg-navy text-white border-navy hover:bg-navy-light shadow-xs'
-              }">
-              ${coreLeadershipEditOpen ? '✕ बंद करा (Done)' : '✏️ Edit मुख्य कार्यकारिणी'}
-            </button>
+            <div class="smm-tile-grid">
+              ${cards.map(c => `
+                <button type="button" onclick="openPage2SubCard('${c.id}')" class="smm-tile-card">
+                  <div class="smm-tile-circle ${c.bg} text-3xl">${c.icon}</div>
+                  <div class="smm-tile-title">${esc(c.label)}</div>
+                  <div class="text-[11px] text-gray-500 mt-1">${esc(c.sub)}</div>
+                </button>
+              `).join('')}
             </div>
           </div>
+        `;
+      }
 
-          <!-- LIVE VISUAL ORGANISATION TREE -->
-          <div id="live-org-tree-container">
-            ${buildOrgTreeHTML()}
-          </div>
-
-          <!-- CORE LEADERSHIP (HIDDEN BY DEFAULT UNTIL EDIT BUTTON CLICKED) -->
-          ${coreLeadershipEditOpen ? `
-          <div class="rounded border border-gray-200 p-4 sm:p-5 bg-gray-50 space-y-3">
+      const activeCard = cards.find(c => c.id === page2ActiveSubTab) || cards[0];
+      let innerHtml = '';
+      if (activeCard.id === 'tree') {
+        innerHtml = `<div id="live-org-tree-container">${buildOrgTreeHTML()}</div>`;
+      } else if (activeCard.id === 'leadership') {
+        innerHtml = `
+          <div class="rounded-xl border border-stone-200 p-4 sm:p-5 bg-gray-50 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="text-sm font-bold text-navy">मुख्य कार्यकारिणी तपशील (Core Leadership — Edit)</h3>
               <span class="text-[11px] text-gray-500">${esc(execSummary)}</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
-              <div class="p-2.5 rounded bg-white border border-gray-200 space-y-1.5">
-                <div class="font-bold text-navy">अध्यक्ष (President)</div>
-                <input type="text" placeholder="अध्यक्षांचे नाव" value="${esc(org.presidentName)}"
-                  oninput="updateOrgLeadership('presidentName', this.value)"
-                  class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:border-navy" />
-                <input type="tel" placeholder="मोबाईल क्र." value="${esc(org.presidentMobile)}"
-                  oninput="updateOrgLeadership('presidentMobile', this.value)"
-                  class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:border-navy" />
-              </div>
-
-              <div class="p-2.5 rounded bg-white border border-gray-200 space-y-1.5">
-                <div class="font-bold text-navy">उपाध्यक्ष (Vice President)</div>
-                <input type="text" placeholder="उपाध्यक्षांचे नाव" value="${esc(org.vicePresidentName)}"
-                  oninput="updateOrgLeadership('vicePresidentName', this.value)"
-                  class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:border-navy" />
-                <input type="tel" placeholder="मोबाईल क्र." value="${esc(org.vicePresidentMobile)}"
-                  oninput="updateOrgLeadership('vicePresidentMobile', this.value)"
-                  class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:border-navy" />
-              </div>
-
-              <div class="p-2.5 rounded bg-white border border-gray-200 space-y-1.5">
-                <div class="font-bold text-navy">सेक्रेटरी (Secretary)</div>
-                <input type="text" placeholder="सेक्रेटरींचे नाव" value="${esc(org.secretaryName)}"
-                  oninput="updateOrgLeadership('secretaryName', this.value)"
-                  class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:border-navy" />
-                <input type="tel" placeholder="मोबाईल क्र." value="${esc(org.secretaryMobile)}"
-                  oninput="updateOrgLeadership('secretaryMobile', this.value)"
-                  class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:border-navy" />
-              </div>
-
-              <div class="p-2.5 rounded bg-white border border-gray-200 space-y-1.5">
-                <div class="font-bold text-navy">सह सेक्रेटरी (Joint Secretary)</div>
-                <input type="text" placeholder="सह सेक्रेटरींचे नाव" value="${esc(org.jointSecretaryName || '')}"
-                  oninput="updateOrgLeadership('jointSecretaryName', this.value)"
-                  class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:border-navy" />
-                <input type="tel" placeholder="मोबाईल क्र." value="${esc(org.jointSecretaryMobile || '')}"
-                  oninput="updateOrgLeadership('jointSecretaryMobile', this.value)"
-                  class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:border-navy" />
-              </div>
-
-              <div class="p-2.5 rounded bg-white border border-gray-200 space-y-1.5">
-                <div class="font-bold text-navy">खजानची / खजिनदार (Treasurer)</div>
-                <input type="text" placeholder="खजिनदारांचे नाव" value="${esc(org.treasurerName)}"
-                  oninput="updateOrgLeadership('treasurerName', this.value)"
-                  class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:border-navy" />
-                <input type="tel" placeholder="मोबाईल क्र." value="${esc(org.treasurerMobile)}"
-                  oninput="updateOrgLeadership('treasurerMobile', this.value)"
-                  class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:border-navy" />
-              </div>
-
-              <div class="p-2.5 rounded bg-white border border-gray-200 space-y-1.5">
-                <div class="font-bold text-navy">सह खजानची (Joint Treasurer)</div>
-                <input type="text" placeholder="सह खजिनदारांचे नाव" value="${esc(org.jointTreasurerName || '')}"
-                  oninput="updateOrgLeadership('jointTreasurerName', this.value)"
-                  class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:border-navy" />
-                <input type="tel" placeholder="मोबाईल क्र." value="${esc(org.jointTreasurerMobile || '')}"
-                  oninput="updateOrgLeadership('jointTreasurerMobile', this.value)"
-                  class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:border-navy" />
-              </div>
+              ${[
+                ['अध्यक्ष (President)', 'presidentName', 'presidentMobile'],
+                ['उपाध्यक्ष (Vice President)', 'vicePresidentName', 'vicePresidentMobile'],
+                ['सेक्रेटरी (Secretary)', 'secretaryName', 'secretaryMobile'],
+                ['सह सेक्रेटरी (Joint Secretary)', 'jointSecretaryName', 'jointSecretaryMobile'],
+                ['खजानची / खजिनदार (Treasurer)', 'treasurerName', 'treasurerMobile'],
+                ['सह खजानची (Joint Treasurer)', 'jointTreasurerName', 'jointTreasurerMobile']
+              ].map(([roleTitle, nKey, mKey]) => `
+                <div class="p-3 rounded-xl bg-white border border-stone-200 space-y-1.5">
+                  <div class="font-bold text-navy">${roleTitle}</div>
+                  <input type="text" placeholder="पूर्ण नाव" value="${esc(org[nKey] || '')}"
+                    oninput="updateOrgLeadership('${nKey}', this.value)"
+                    class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-navy" />
+                  <input type="tel" inputmode="numeric" maxlength="10" placeholder="१० अंकी मोबाईल क्र." value="${esc(org[mKey] || '')}"
+                    oninput="this.value=this.value.replace(/\D/g,'').slice(0,10); updateOrgLeadership('${mKey}', this.value)"
+                    class="w-full px-2.5 py-1.5 text-xs border border-gray-300 rounded-lg focus:outline-none focus:border-navy" />
+                </div>
+              `).join('')}
             </div>
+          </div>`;
+      } else if (activeCard.id === 'karyakartas' && isAdminRole()) {
+        const pendingHtml = pendingK.length === 0 ? '' : `
+          <div class="p-3 rounded-lg bg-amber-50 border border-amber-300 space-y-2">
+            <div class="text-xs font-bold text-amber-900">⏳ प्रलंबित कार्यकर्ता Sign Up अर्ज (Pending Approval — ${pendingK.length})</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${pendingK.map(k => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded bg-white border border-amber-200 text-xs">
+                  <div class="min-w-0">
+                    <div class="font-bold text-navy truncate">${esc(k.name)}</div>
+                    <div class="text-[11px] text-gray-600">📱 ${esc(k.mobile || '-')}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="openEditKaryakartaModal('${esc(k.id)}')" class="px-2 py-1 text-[11px] font-semibold text-navy bg-navy-subtle border border-navy/25 rounded">✏️</button>
+                    <button type="button" onclick="approveKaryakartaAccount('${esc(k.id)}')" class="px-2.5 py-1 text-[11px] font-bold text-white bg-emerald-600 rounded">✔ Approve</button>
+                    <button type="button" onclick="rejectOrDeleteKaryakartaAccount('${esc(k.id)}')" class="px-2 py-1 text-[11px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>`;
+        const rowsHtml = !regListExpanded.karyakartas ? '' : (approvedK.length === 0
+          ? `<p class="text-xs text-gray-500">अद्याप कोणतेही मंजूर कार्यकर्ता खाते नाही.</p>`
+          : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${approvedK.map((k, idx) => `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded bg-white border border-gray-200 text-xs">
+                  <div class="min-w-0">
+                    <div class="font-bold text-navy truncate">${idx + 1}. ${esc(k.name)} <span class="text-[10px] text-emerald-700 font-semibold">(✔ Active)</span></div>
+                    <div class="text-[11px] text-gray-500 truncate">${k.area ? esc(k.area) + ' • ' : ''}📱 ${esc(k.mobile || '-')}</div>
+                  </div>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button type="button" onclick="openEditKaryakartaModal('${esc(k.id)}')" class="px-2 py-1 text-[11px] font-semibold text-navy bg-navy-subtle border border-navy/25 rounded">✏️ Edit</button>
+                    <button type="button" onclick="deleteKaryakartaEntry('${esc(k.id)}')" class="px-2 py-1 text-[11px] text-red-600 border border-red-200 rounded">🗑️</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>`);
+        innerHtml = `
+          <div class="rounded-xl border border-navy/25 p-4 sm:p-5 bg-navy-subtle/40 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold text-navy">👤 कार्यकर्ता खाते मंजुरी व यादी (Admin Approval)</h3>
+                <p class="text-[11px] text-gray-600">Sign Up केलेले कार्यकर्ते Approve केल्यावरच Active राहतील आणि लॉगिन करू शकतील.</p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white border border-navy/20 text-navy">मंजूर: ${approvedK.length} • प्रलंबित: ${pendingK.length}</span>
+            </div>
+            ${pendingHtml}
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+              <input id="admin-krk-name" type="text" placeholder="कार्यकर्त्याचे पूर्ण नाव *" onkeydown="if(event.key==='Enter') addAdminKaryakarta()" class="px-3 py-2 text-xs bg-white border border-gray-300 rounded-lg" />
+              <input id="admin-krk-area" type="text" placeholder="विभाग / क्षेत्र (उदा. पालडी)" onkeydown="if(event.key==='Enter') addAdminKaryakarta()" class="px-3 py-2 text-xs bg-white border border-gray-300 rounded-lg" />
+              <input id="admin-krk-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="१० अंकी मोबाईल क्रमांक *" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)" onkeydown="if(event.key==='Enter') addAdminKaryakarta()" class="px-3 py-2 text-xs bg-white border border-gray-300 rounded-lg" />
+              <button type="button" onclick="addAdminKaryakarta()" class="px-4 py-2 text-xs font-semibold text-white bg-navy rounded-lg hover:bg-navy-light">➕ थेट कार्यकर्ता जोडा</button>
+            </div>
+            ${renderShowListButton('karyakartas', approvedK.length, 'मंजूर कार्यकर्ता यादी पहा (Show List)')}
+            ${rowsHtml}
+          </div>`;
+      } else if (activeCard.id === 'contacts') {
+        innerHtml = renderAdminCommitteeContactsSection();
+      } else if (activeCard.id === 'trustinfo') {
+        innerHtml = `
+          <div class="rounded-xl border border-stone-200 bg-[#FAF7F3] p-4 sm:p-5 space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-stone-200">
+              <div>
+                <h3 class="text-sm font-bold text-navy">सार्वजनिक ट्रस्ट व सोसायटी नोंदणी तपशील</h3>
+                <p class="text-[11px] text-gray-500">${esc(td.authority || 'નાયબ ચેરિટી કમિશનર, અમદાવાદ પ્રદેશ, અમદાવાદ')}</p>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-stone-300 text-navy">दाखला क्र.: ${esc(td.certificateNo || '70526')} • दिनांक: ${esc(td.issueDate || '30/10/2026')}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div class="p-2.5 rounded-lg bg-white border border-stone-200"><span class="text-[10px] text-gray-500 block">ट्रस्ट / संस्थेचे नाव</span><span class="font-bold text-navy">Sindhudurg Mitra Mandal Trust</span></div>
+              <div class="p-2.5 rounded-lg bg-white border border-stone-200"><span class="text-[10px] text-gray-500 block">Trust Reg. No.</span><span class="font-bold text-gray-900">GUJ/23664/AHMEDABAD</span></div>
+              <div class="p-2.5 rounded-lg bg-white border border-stone-200"><span class="text-[10px] text-gray-500 block">Society Reg. No.</span><span class="font-bold text-gray-900">F/23245/Ahmedabad</span></div>
+              <div class="p-2.5 rounded-lg bg-white border border-stone-200"><span class="text-[10px] text-gray-500 block">नोंदणी तारीख</span><span class="font-bold text-gray-900">30/10/2026</span></div>
+            </div>
+          </div>`;
+      }
+
+      return `
+        <div class="space-y-4 ufx-animate-page">
+          <div class="smm-view-topbar">
+            <button type="button" onclick="closePage2SubCard()"
+              class="px-4 py-2 text-xs sm:text-sm font-bold text-white bg-navy hover:bg-navy-light rounded-xl shadow-xs transition">
+              ← सर्व कमिटी विभाग (Back)
+            </button>
+            <span class="text-xs sm:text-sm font-bold text-navy truncate">${esc(activeCard.label)}</span>
           </div>
-          ` : ''}
-
-          <!-- ADMIN KARYAKARTA APPROVAL & DIRECTORY -->
-          ${isAdminRole() ? (() => {
-            const kList = Array.isArray(state.karyakartas) ? state.karyakartas : [];
-            const pendingList = kList.filter(k => k.status !== 'approved');
-            const approvedList = kList.filter(k => k.status === 'approved');
-
-            const pendingHtml = pendingList.length === 0 ? '' : `
-              <div class="p-3 rounded-lg bg-amber-50 border border-amber-300 space-y-2">
-                <div class="text-xs font-bold text-amber-900">⏳ प्रलंबित कार्यकर्ता Sign Up अर्ज (Pending Approval — ${pendingList.length})</div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  ${pendingList.map(k => `
-                    <div class="flex items-center justify-between gap-2 p-2.5 rounded bg-white border border-amber-200 text-xs">
-                      <div class="min-w-0">
-                        <div class="font-bold text-navy truncate">${esc(k.name)}</div>
-                        <div class="text-[11px] text-gray-600">📱 ${esc(k.mobile || '-')}</div>
-                      </div>
-                      <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="openEditKaryakartaModal('${esc(k.id)}')"
-                          class="px-2 py-1 text-[11px] font-semibold text-navy bg-navy-subtle border border-navy/25 rounded hover:bg-navy hover:text-white">
-                          ✏️
-                        </button>
-                        <button type="button" onclick="approveKaryakartaAccount('${esc(k.id)}')"
-                          class="px-2.5 py-1 text-[11px] font-bold text-white bg-emerald-600 rounded hover:bg-emerald-700">
-                          ✔ Approve
-                        </button>
-                        <button type="button" onclick="rejectOrDeleteKaryakartaAccount('${k.id}')"
-                          class="px-2 py-1 text-[11px] font-semibold text-red-700 bg-red-50 border border-red-200 rounded hover:bg-red-100">
-                          ✕
-                        </button>
-                      </div>
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
-            `;
-
-            const rowsHtml = !regListExpanded.karyakartas
-              ? ''
-              : (approvedList.length === 0
-                  ? `<p class="text-xs text-gray-500">अद्याप कोणतेही मंजूर कार्यकर्ता खाते नाही.</p>`
-                  : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                      ${approvedList.map((k, idx) => `
-                        <div class="flex items-center justify-between gap-2 p-2.5 rounded bg-white border border-gray-200 text-xs">
-                          <div class="min-w-0">
-                            <div class="font-bold text-navy truncate">${idx + 1}. ${esc(k.name)} <span class="text-[10px] text-emerald-700 font-semibold">(✔ Active)</span></div>
-                            <div class="text-[11px] text-gray-500 truncate">
-                              ${k.area ? esc(k.area) + ' • ' : ''}📱 ${esc(k.mobile || '-')}
-                            </div>
-                          </div>
-                          <div class="flex items-center gap-1 shrink-0">
-                            <button type="button" onclick="openEditKaryakartaModal('${esc(k.id)}')" title="नाव, एरिया, मोबाईल संपादित करा (Edit)" class="px-2 py-1 text-[11px] font-semibold text-navy bg-navy-subtle border border-navy/25 rounded hover:bg-navy hover:text-white transition">
-                              ✏️ Edit
-                            </button>
-                            <button type="button" onclick="deleteKaryakartaEntry('${esc(k.id)}')" title="कार्यकर्ता खाते काढा (Delete)" class="px-2 py-1 text-[11px] text-red-600 border border-red-200 rounded hover:bg-red-50">
-                              🗑️
-                            </button>
-                          </div>
-                        </div>
-                      `).join('')}
-                    </div>`);
-
-            return `
-              <div class="rounded border border-navy/25 p-4 sm:p-5 bg-navy-subtle/40 space-y-3">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 class="text-sm font-bold text-navy">👤 कार्यकर्ता खाते मंजुरी व यादी (Admin Approval)</h3>
-                    <p class="text-[11px] text-gray-600">Sign Up केलेले कार्यकर्ते Approve केल्यावरच Active राहतील आणि लॉगिन करू शकतील.</p>
-                  </div>
-                  <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-white border border-navy/20 text-navy">
-                    मंजूर: ${approvedList.length} • प्रलंबित: ${pendingList.length}
-                  </span>
-                </div>
-
-                ${pendingHtml}
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
-                  <input id="admin-krk-name" type="text" placeholder="कार्यकर्त्याचे पूर्ण नाव *"
-                    onkeydown="if(event.key==='Enter') addAdminKaryakarta()"
-                    class="px-3 py-2 text-xs bg-white border border-gray-300 rounded focus:outline-none focus:border-navy" />
-                  <input id="admin-krk-area" type="text" placeholder="विभाग / क्षेत्र (उदा. पालडी)"
-                    onkeydown="if(event.key==='Enter') addAdminKaryakarta()"
-                    class="px-3 py-2 text-xs bg-white border border-gray-300 rounded focus:outline-none focus:border-navy" />
-                  <input id="admin-krk-mobile" type="tel" placeholder="१० अंकी मोबाईल क्रमांक *"
-                    onkeydown="if(event.key==='Enter') addAdminKaryakarta()"
-                    class="px-3 py-2 text-xs bg-white border border-gray-300 rounded focus:outline-none focus:border-navy" />
-                  <button type="button" onclick="addAdminKaryakarta()" title="नवीन कार्यकर्ता जोडा (Add Karyakarta)"
-                    class="px-4 py-2 text-xs font-semibold text-white bg-navy rounded hover:bg-navy-light">
-                    ➕ थेट कार्यकर्ता जोडा
-                  </button>
-                </div>
-
-                ${renderShowListButton('karyakartas', approvedList.length, 'मंजूर कार्यकर्ता यादी पहा (Show List)')}
-                ${rowsHtml}
-              </div>
-            `;
-          })() : ''}
-
-          <!-- TRUST & SOCIETY REGISTRATION CERTIFICATE DETAILS -->
-          ${(() => {
-            const td = (state && state.trustDetails) || {};
-            return `
-              <div class="rounded-xl border border-stone-200 bg-[#FAF7F3] p-4 sm:p-5 space-y-2.5 text-xs">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-stone-200">
-                  <div>
-                    <h3 class="text-sm font-bold text-navy">सार्वजनिक ट्रस्ट व सोसायटी नोंदणी तपशील (Trust & Society Registration Details)</h3>
-                    <p class="text-[11px] text-gray-500">${esc(td.authority || 'નાયબ ચેરિટી કમિશનર, અમદાવાદ પ્રદેશ, અમદાવાદ')}</p>
-                  </div>
-                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-stone-300 text-navy">
-                    दाखला क्र.: ${esc(td.certificateNo || '70526')} • दिनांक: ${esc(td.issueDate || '30/10/2026')}
-                  </span>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                  <div class="p-2.5 rounded-lg bg-white border border-stone-200">
-                    <span class="text-[10px] text-gray-500 block">ट्रस्ट / संस्थेचे नाव (English)</span>
-                    <span class="font-bold text-navy">${esc('Sindhudurg Mitra Mandal Trust')}</span>
-                  </div>
-                  <div class="p-2.5 rounded-lg bg-white border border-stone-200">
-                    <span class="text-[10px] text-gray-500 block">ट्रस्ट नोंदणी क्रमांक (Trust Reg. No.)</span>
-                    <span class="font-bold text-gray-900">${esc('GUJ/23664/AHMEDABAD')}</span>
-                  </div>
-                  <div class="p-2.5 rounded-lg bg-white border border-stone-200">
-                    <span class="text-[10px] text-gray-500 block">सोसायटी नोंदणी क्रमांक (Society Reg. No.)</span>
-                    <span class="font-bold text-gray-900">${esc('F/23245/Ahmedabad')}</span>
-                  </div>
-                  <div class="p-2.5 rounded-lg bg-white border border-stone-200">
-                    <span class="text-[10px] text-gray-500 block">नोंदणी तारीख (Registration Date)</span>
-                    <span class="font-bold text-gray-900">${esc('30/10/2026')}</span>
-                  </div>
-                  <div class="sm:col-span-2 lg:col-span-4 p-2.5 rounded-lg bg-white border border-stone-200">
-                    <span class="text-[10px] text-gray-500 block">ज्यांना दाखला दिला त्यांचे नाव व खाते</span>
-                    <span class="font-semibold text-gray-900">${esc(td.applicantName || 'સંતોષ વિશ્વાસ ગાવડે')} • खाते: ${esc(td.regionAccount || 'અમદાવાદ')} • दाखला क्र.: ${esc(td.certificateNo || '70526')}</span>
-                  </div>
-                </div>
-              </div>
-            `;
-          })()}
-
-          ${renderAdminCommitteeContactsSection()}
+          ${innerHtml}
         </div>
       `;
     }
@@ -1723,7 +1699,7 @@
             <input id="cc-member-name" type="text" placeholder="कार्यकर्त्याचे पूर्ण नाव *"
               onkeydown="if(event.key==='Enter') addCommitteeContact()"
               class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
-            <input id="cc-mobile" type="tel" placeholder="१० अंकी मोबाईल नंबर *"
+            <input id="cc-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="१० अंकी मोबाईल नंबर *" oninput="this.value=this.value.replace(/\D/g,'').slice(0,10)"
               onkeydown="if(event.key==='Enter') addCommitteeContact()"
               class="px-2.5 py-2 text-xs bg-white border border-gray-300 rounded" />
             <button type="button" onclick="addCommitteeContact()"
